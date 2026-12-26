@@ -1686,193 +1686,424 @@ const USAGE_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>アプリ使用記録</title>
+<title>スクリーンタイム</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{color-scheme:light dark;--bg:#f6f8f5;--panel:#fff;--text:#17251e;--muted:#40554a;--line:#7c8d84;--accent:#23613a;--bar:#2e7d4f}
-@media(prefers-color-scheme:dark){:root{--bg:#070c10;--panel:#0e171d;--text:#f3f8fa;--muted:#c0d1da;--line:#647d89;--accent:#bdecb5;--bar:#57a773}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6}
-main{max-width:920px;margin:0 auto;padding:24px}
-h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-button{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:8px 16px;background:var(--panel);color:var(--text);cursor:pointer;min-height:44px}
-button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:12px}
-.row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 90px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
-.row .name{overflow-wrap:anywhere}.row .val{text-align:right;font-variant-numeric:tabular-nums}
-.track{height:14px;background:color-mix(in srgb,var(--line) 25%,transparent);border-radius:7px;overflow:hidden}
-.fill{height:100%;background:var(--bar);border-radius:7px}
-table{border-collapse:collapse;font-size:10px}td,th{width:26px;height:20px;text-align:center;padding:0}
-td{border:1px solid color-mix(in srgb,var(--line) 40%,transparent)}
-.scroll{overflow-x:auto}label{font-size:14px}
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#8a8a8e;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#98989f;--line:#38383a;--accent:#0a84ff;--seg:#2c2c2e;--seg-on:#636366}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.card .note{color:var(--muted);font-size:12px;margin:8px 0 0}
+.segmented{display:flex;background:var(--seg);border-radius:10px;padding:2px;margin-bottom:12px}
+.segmented button{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:500;padding:7px 0;border-radius:8px;cursor:pointer;min-height:36px}
+.segmented button[aria-pressed="true"]{background:var(--seg-on);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:600}
+.datenav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.datenav button{border:0;background:var(--seg);color:var(--accent);font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px}
+.datenav input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{border:0;background:var(--seg);color:var(--text);font:inherit;font-size:13px;font-weight:500;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+.total{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.total small{font-size:17px;font-weight:600;color:var(--muted)}
+canvas{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex:none}
+.row .name{flex:1;min-width:0}
+.row .name b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name span{font-size:12px;color:var(--muted)}
+.row .time{font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.focus-band{position:relative;height:34px;border-radius:9px;background:var(--seg);overflow:hidden;margin-top:8px}
+.focus-band i{position:absolute;top:0;bottom:0;background:#5e5ce6;opacity:.85}
+.focus-band i.off{background:transparent}
+.hours{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
+button.primary{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;border-radius:12px;padding:12px 20px;cursor:pointer;min-height:48px}
+button.ghost{border:0;background:var(--seg);color:var(--accent);font:inherit;font-weight:600;border-radius:12px;padding:12px 16px;cursor:pointer;min-height:48px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+#layout{position:relative;border-radius:12px;overflow:hidden;background:var(--seg)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--seg);border-radius:12px;padding:12px;max-height:320px;overflow:auto}
+label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>アプリ使用記録</h1>
-<p class="sub">Googleカレンダー「25 Screen Time」を読み取って集計します。</p>
-<div class="controls">
-  <button id="login">Googleに接続</button>
-  <button data-days="1" aria-pressed="false">今日</button>
-  <button data-days="7" aria-pressed="true">7日</button>
-  <button data-days="30" aria-pressed="false">30日</button>
-  <label><input type="checkbox" id="exclude-idle" checked> 無操作120秒以上の区間を除く</label>
+<h1>スクリーンタイム</h1>
+<p class="sub" id="status">読み込み中…</p>
+<div id="signin" hidden><button class="primary" id="signin-btn">Googleでサインイン</button></div>
+<div id="app" hidden>
+<div class="segmented" role="group" aria-label="期間">
+<button data-mode="day" aria-pressed="true">日</button>
+<button data-mode="week" aria-pressed="false">週</button>
 </div>
-<p id="status" class="sub">未接続です。</p>
-<section><div class="stats" id="stats"></div></section>
-<section><h2>アプリ・ドメイン別</h2><div id="apps"></div></section>
-<section><h2>カテゴリ別</h2><div id="cats"></div></section>
-<section><h2>端末別</h2><div id="devices"></div></section>
-<section><h2>集中モード別</h2><div id="focus"></div></section>
-<section><h2>バッテリー推移</h2>
-<canvas id="battery-chart" width="880" height="220" style="width:100%;height:auto"></canvas>
-<p class="sub" id="battery-legend"></p></section>
-<section><h2>ウィンドウ配置の再現</h2>
-<div class="controls"><input type="date" id="layout-date"><button id="layout-play">再生</button><span id="layout-time"></span></div>
-<input type="range" id="layout-slider" min="0" max="86399" step="1" value="43200" style="width:100%">
-<div id="layout" style="position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--line) 12%,transparent)"></div>
-<p class="sub" id="layout-note"></p></section>
-<section><h2>曜日×時刻</h2><div class="scroll" id="heat"></div></section>
+<div class="datenav">
+<button id="prev" aria-label="前へ">‹</button>
+<input type="date" id="date">
+<button id="next" aria-label="次へ">›</button>
+<button id="today">今日</button>
+</div>
+<div class="chips" id="devices"></div>
+<section class="card">
+<h2 id="total-title">今日の合計</h2>
+<div class="total" id="total">-</div>
+<canvas id="hourly" width="720" height="240"></canvas>
+<div class="legend" id="legend"></div>
+</section>
+<section class="card"><h2>よく使ったアプリ</h2><div id="apps"></div></section>
+<section class="card"><h2>集中モード</h2><div id="focus"></div></section>
+<section class="card"><h2>バッテリー</h2>
+<canvas id="battery" width="720" height="200"></canvas>
+<p class="note" id="battery-legend"></p></section>
+<section class="card"><h2>ウィンドウ配置</h2>
+<div class="datenav"><button id="layout-play">再生</button><span id="layout-time" class="sub" style="margin:0"></span></div>
+<input type="range" id="layout-slider" min="0" max="86399" step="1" value="43200">
+<div id="layout"></div>
+<p class="note" id="layout-note"></p></section>
+<section class="card"><h2>集計</h2><div class="stats" id="stats"></div>
+<label class="check"><input type="checkbox" id="exclude-idle" checked> 無操作2分以上の区間を除く</label>
+</section>
+<section class="card"><h2>AI向け統計</h2>
+<p class="note">現在の表示条件の統計をJSONで取得できます。URLに <code>?format=json</code> を付けるとJSONだけを表示します。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button class="ghost" id="copy-json">JSONをコピー</button>
+<button class="ghost" id="download-json">JSONを保存</button>
+</div>
+<pre id="json-preview" hidden></pre></section>
+</div>
 </main>
 <script>
-const CLIENT_ID="895547311605-7r13sp5mocs4pa9t2hjsigvn89k9hu6s.apps.googleusercontent.com";
-const SCOPE="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
-const CAL_ID="a6f09596919c74216ef51e777142b956d21d316f706c3e7d48356eacb13aeff9@group.calendar.google.com";
-let tokenClient=null,accessToken=null,days=7,events=[];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fmt(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+"時間"+m+"分":m+"分"}
-function category(name,domain){
-  const d=(domain||name||"").toLowerCase();
-  if(["x.com","twitter.com","instagram.com"].includes(d)||["x","instagram","twitter"].includes(d))return"SNS";
-  if(d.includes("youtube")||d.includes("nicovideo"))return"動画";
-  if(/code|cursor|terminal|iterm|warp|github|gitlab/.test(d))return"開発";
-  if(/classroom|docs.google|drive.google|notion|obsidian/.test(d))return"勉強・文書";
-  if(/line|slack|discord|messenger|mail/.test(d))return"連絡";
-  return"その他";
+"use strict";
+var CLIENT_ID="895547311605-7r13sp5mocs4pa9t2hjsigvn89k9hu6s.apps.googleusercontent.com";
+var SCOPE="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
+var CALENDAR_ID="a6f09596919c74216ef51e777142b956d21d316f706c3e7d48356eacb13aeff9@group.calendar.google.com";
+var CATEGORIES=[
+ {name:"SNS",color:"#ff375f",test:function(s){return ["x.com","twitter.com","instagram.com","threads.net","bsky.app"].indexOf(s.domain)>=0||["X","Instagram","Threads"].indexOf(s.app)>=0}},
+ {name:"動画",color:"#ff9f0a",test:function(s){return ["youtube.com","nicovideo.jp","twitch.tv"].indexOf(s.domain)>=0||["YouTube"].indexOf(s.app)>=0}},
+ {name:"仕事・開発",color:"#0a84ff",test:function(s){return ["github.com","console.cloud.google.com"].indexOf(s.domain)>=0||["Ghostty","Visual Studio Code","Code","Xcode","Terminal"].indexOf(s.app)>=0}},
+ {name:"コミュニケーション",color:"#30d158",test:function(s){return ["Discord","Slack","LINE","Messages","Mail"].indexOf(s.app)>=0}},
+ {name:"その他",color:"#8e8e93",test:function(s){return true}}
+];
+var params=new URLSearchParams(location.search);
+var state={
+ mode:params.get("mode")==="week"?"week":"day",
+ date:params.get("date")||todayStr(),
+ device:params.get("device")||"all",
+ segs:[],token:null
+};
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseDate(str){var p=str.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])}
+function fmtDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmt(sec){sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);if(h)return h+"時間"+(m?m+"分":"");if(m)return m+"分";return sec+"秒"}
+function categoryOf(s){for(var i=0;i<CATEGORIES.length;i++)if(CATEGORIES[i].test(s))return CATEGORIES[i];return CATEGORIES[CATEGORIES.length-1]}
+function range(){
+ var start=parseDate(state.date);
+ if(state.mode==="week"){var dow=(start.getDay()+6)%7;start.setDate(start.getDate()-dow)}
+ var end=new Date(start);end.setDate(end.getDate()+(state.mode==="week"?7:1));
+ return{start:start,end:end};
 }
-async function load(){
-  if(!accessToken)return;
-  $("status").textContent="読み取り中…";
-  const end=new Date();const start=new Date(end-days*864e5);
-  let items=[],pageToken="";
-  do{
-    const q=new URLSearchParams({timeMin:start.toISOString(),timeMax:end.toISOString(),singleEvents:"true",orderBy:"startTime",maxResults:"2500"});
-    if(pageToken)q.set("pageToken",pageToken);
-    const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(CAL_ID)+"/events?"+q,{headers:{Authorization:"Bearer "+accessToken}});
-    if(!r.ok){$("status").textContent="読み取りに失敗しました（"+r.status+"）。";return}
-    const data=await r.json();items=items.concat(data.items||[]);pageToken=data.nextPageToken||"";
-  }while(pageToken);
-  events=items.filter(e=>e.start&&e.start.dateTime&&e.end&&e.end.dateTime);
-  $("status").textContent=events.length+"件の区間を読み取りました。";
-  render();
+function syncUrl(){
+ var q=new URLSearchParams({mode:state.mode,date:state.date,device:state.device});
+ if(params.get("format")==="json")q.set("format","json");
+ history.replaceState(null,"",location.pathname+"?"+q.toString());
 }
+// --- 認証（再読み込みでサインアウトしない） ---
+var tokenClient=null;
+function savedToken(){
+ try{var t=JSON.parse(localStorage.getItem("usage-token")||"null");
+ if(t&&t.expires>Date.now()+60000)return t.access_token}catch(e){}
+ return null;
+}
+function requestToken(interactive){
+ return new Promise(function(resolve){
+  var saved=savedToken();if(saved){state.token=saved;return resolve(saved)}
+  var init=function(){
+   if(!window.google||!google.accounts)return setTimeout(init,200);
+   if(!tokenClient){
+    tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
+     callback:function(resp){
+      if(resp.access_token){
+       state.token=resp.access_token;
+       localStorage.setItem("usage-token",JSON.stringify({access_token:resp.access_token,expires:Date.now()+(resp.expires_in||3600)*1000}));
+       resolve(resp.access_token);
+      }else resolve(null);
+     }});
+   }
+   tokenClient.requestAccessToken({prompt:interactive?"consent":""});
+   setTimeout(function(){resolve(state.token)},interactive?120000:4000);
+  };init();
+ });
+}
+// --- 取得（大量カレンダー前提: 期間限定・ページング・キャッシュ） ---
+function cacheKey(r){return "usage-cache:"+fmtDate(r.start)+":"+fmtDate(r.end)}
+async function fetchSegs(){
+ var r=range();
+ try{
+  var cached=JSON.parse(localStorage.getItem(cacheKey(r))||"null");
+  if(cached&&cached.segs){state.segs=cached.segs.map(revive);render();
+   if(Date.now()-cached.at<300000)return;}
+ }catch(e){}
+ if(!state.token)await requestToken(false);
+ if(!state.token){$("signin").hidden=false;$("status").textContent="サインインが必要です";return}
+ $("signin").hidden=true;$("app").hidden=false;
+ $("status").textContent="読み込み中…";
+ var items=[],pageToken="";
+ do{
+  var url="https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(CALENDAR_ID)+"/events"
+   +"?timeMin="+encodeURIComponent(r.start.toISOString())
+   +"&timeMax="+encodeURIComponent(r.end.toISOString())
+   +"&singleEvents=true&orderBy=startTime&maxResults=2500"
+   +"&fields=nextPageToken,items(summary,description,start,end,extendedProperties)"
+   +(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+  var resp=await fetch(url,{headers:{Authorization:"Bearer "+state.token}});
+  if(resp.status===401){localStorage.removeItem("usage-token");state.token=null;
+   await requestToken(false);if(!state.token){$("signin").hidden=false;return}continue}
+  if(!resp.ok){$("status").textContent="取得失敗（HTTP "+resp.status+"）";return}
+  var data=await resp.json();
+  items=items.concat(data.items||[]);
+  pageToken=data.nextPageToken||"";
+ }while(pageToken);
+ state.segs=items.map(parseEvent).filter(Boolean);
+ try{localStorage.setItem(cacheKey(r),JSON.stringify({at:Date.now(),segs:state.segs}))}catch(e){}
+ render();
+}
+function revive(s){s.start=new Date(s.start);s.end=new Date(s.end);return s}
+function parseEvent(e){
+ if(!e.start||!e.start.dateTime||!e.end||!e.end.dateTime)return null;
+ var p=(e.extendedProperties&&e.extendedProperties.private)||{};
+ var desc={};String(e.description||"").split(String.fromCharCode(10)).forEach(function(line){
+  var i=line.indexOf("=");if(i>0)desc[line.slice(0,i)]=line.slice(i+1)});
+ var start=new Date(e.start.dateTime),end=new Date(e.end.dateTime);
+ return{name:e.summary||"(無題)",app:desc.app||e.summary||"(無題)",appId:p.app_id||desc.app_id||"",
+  domain:p.domain||desc.domain||"",path:p.path||desc.path||"",url:desc.url||"",
+  device:p.device||desc.device||"(旧記録)",focus:p.focus_mode||desc.focus_mode||"",
+  battery:p.battery||desc.battery||"",power:desc.power_source||"",
+  idle:Number(p.idle_sec||desc.idle_sec||0),start:start,end:end,sec:(end-start)/1000,
+  bounds:[desc.window_x,desc.window_y,desc.window_w,desc.window_h].map(Number)};
+}
+function visible(){
+ var exclude=$("exclude-idle").checked;
+ return state.segs.filter(function(s){
+  if(state.device!=="all"&&s.device!==state.device)return false;
+  if(exclude&&s.idle>=120)return false;
+  return s.sec>0;
+ });
+}
+// --- 描画 ---
 function render(){
-  const excludeIdle=$("exclude-idle").checked;
-  const segs=events.map(e=>{
-    const p=(e.extendedProperties&&e.extendedProperties.private)||{};
-    const start=new Date(e.start.dateTime),end=new Date(e.end.dateTime);
-    const desc={};(e.description||"").split("\\n").forEach(line=>{const i=line.indexOf("=");if(i>0)desc[line.slice(0,i)]=line.slice(i+1)});
-    return{name:e.summary||"(無題)",domain:p.domain||"",path:p.path||"",device:p.device||"(旧記録)",focus:p.focus_mode||desc.focus_mode||"",battery:p.battery||desc.battery||"",idle:Number(p.idle_sec||0),start,end,sec:(end-start)/1000,
-      bounds:[desc.window_x,desc.window_y,desc.window_w,desc.window_h].map(Number),app:desc.app||e.summary||""};
-  }).filter(s=>s.sec>0&&(!excludeIdle||s.idle<120));
-  const total=segs.reduce((a,s)=>a+s.sec,0);
-  const sns=segs.filter(s=>category(s.name,s.domain)==="SNS").reduce((a,s)=>a+s.sec,0);
-  const longest=segs.reduce((a,s)=>Math.max(a,s.sec),0);
-  const perDay=total/Math.max(days,1);
-  $("stats").innerHTML=[["合計",fmt(total)],["SNS",fmt(sns)],["1日平均",fmt(perDay)],["年換算",fmt(perDay*365)],["セッション数",segs.length+"回"],["最長セッション",fmt(longest)]]
-    .map(([k,v])=>'<div class="stat"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join("");
-  const byApp=new Map(),byCat=new Map(),byDev=new Map(),byFocus=new Map();
-  for(const s of segs){
-    const key=s.domain?(s.path?s.domain+"/"+s.path:s.domain):s.name;byApp.set(key,(byApp.get(key)||0)+s.sec);
-    byDev.set(s.device,(byDev.get(s.device)||0)+s.sec);
-    if(s.focus)byFocus.set(s.focus,(byFocus.get(s.focus)||0)+s.sec);
-    const c=category(s.name,s.domain);byCat.set(c,(byCat.get(c)||0)+s.sec);
+ syncUrl();
+ $("date").value=state.date;
+ document.querySelectorAll("[data-mode]").forEach(function(b){
+  b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode))});
+ var devices=["all"];state.segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});
+ $("devices").innerHTML=devices.map(function(d){
+  return '<button data-device="'+esc(d)+'" aria-pressed="'+String(d===state.device)+'">'+esc(d==="all"?"すべてのデバイス":d)+"</button>"}).join("");
+ document.querySelectorAll("[data-device]").forEach(function(b){
+  b.addEventListener("click",function(){state.device=b.dataset.device;render()})});
+ var segs=visible();
+ var total=segs.reduce(function(a,s){return a+s.sec},0);
+ $("total-title").textContent=state.mode==="week"?"今週の合計":(state.date===todayStr()?"今日の合計":state.date+" の合計");
+ $("total").innerHTML=fmt(total).replace(/(\d+)(時間|分|秒)/g,"$1<small>$2</small>");
+ $("status").textContent=state.segs.length+" 件の記録 / "+(state.mode==="week"?"週":"日")+"表示";
+ drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);
+ if(params.get("format")==="json"){
+  document.body.innerHTML="<pre>"+esc(JSON.stringify(statsJson(segs,total),null,2))+"</pre>";
+ }
+}
+function drawHourly(segs){
+ var canvas=$("hourly"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+ ctx.clearRect(0,0,W,H);
+ var buckets=state.mode==="week"?7:24;
+ var data=[];for(var i=0;i<buckets;i++)data.push(CATEGORIES.map(function(){return 0}));
+ var r=range();
+ segs.forEach(function(s){
+  var t=new Date(Math.max(s.start,r.start)),end=new Date(Math.min(s.end,r.end));
+  var ci=CATEGORIES.indexOf(categoryOf(s));
+  while(t<end){
+   var next=new Date(t);
+   if(state.mode==="week")next.setHours(24,0,0,0);else next.setMinutes(60,0,0);
+   var chunk=Math.min(next,end);
+   var idx=state.mode==="week"?Math.floor((t-r.start)/86400000):t.getHours();
+   if(idx>=0&&idx<buckets)data[idx][ci]+=(chunk-t)/1000;
+   t=new Date(chunk);
   }
-  const bars=map=>{const rows=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,30);const max=rows.length?rows[0][1]:1;
-    return rows.map(([k,v])=>'<div class="row"><span class="name">'+esc(k)+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.max(1,v/max*100)+'%"></span></span><span class="val">'+esc(fmt(v))+'</span></div>').join("")||"<p>記録がありません。</p>"};
-  $("apps").innerHTML=bars(byApp);$("cats").innerHTML=bars(byCat);$("devices").innerHTML=bars(byDev);$("focus").innerHTML=bars(byFocus);
-  window._segs=segs;renderLayout();
-  const heat=Array.from({length:7},()=>Array(24).fill(0));
-  for(const s of segs){let t=new Date(s.start);while(t<s.end){const next=new Date(t);next.setMinutes(60,0,0);
-    const chunk=Math.min(next,s.end);heat[(t.getDay()+6)%7][t.getHours()]+=(chunk-t)/1000;t=next;}}
-  const hmax=Math.max(1,...heat.flat());
-  const dayNames=["月","火","水","木","金","土","日"];
-  let html="<table><tr><th></th>"+Array.from({length:24},(_,h)=>"<th>"+h+"</th>").join("")+"</tr>";
-  heat.forEach((row,i)=>{html+="<tr><th>"+dayNames[i]+"</th>"+row.map(v=>'<td title="'+esc(fmt(v))+'" style="background:color-mix(in srgb,var(--bar) '+Math.round(v/hmax*85)+'%,transparent)"></td>').join("")+"</tr>"});
-  $("heat").innerHTML=html+"</table>";
+ });
+ var max=Math.max(60,Math.max.apply(null,data.map(function(d){return d.reduce(function(a,b){return a+b},0)})));
+ var bw=(W-16)/buckets;
+ data.forEach(function(d,i){
+  var y=H-24;
+  d.forEach(function(v,ci){
+   if(!v)return;var h=(H-48)*v/max;
+   ctx.fillStyle=CATEGORIES[ci].color;
+   ctx.beginPath();ctx.roundRect(8+i*bw+2,y-h,bw-4,h,3);ctx.fill();
+   y-=h;
+  });
+ });
+ ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
+ var labels=state.mode==="week"?["月","火","水","木","金","土","日"]:Array.from({length:24},function(_,h){return h%4===0?h+"時":""});
+ labels.forEach(function(label,i){if(label)ctx.fillText(label,8+i*bw+bw/2,H-6)});
+ var totals=CATEGORIES.map(function(c,ci){return{name:c.name,color:c.color,sec:data.reduce(function(a,d){return a+d[ci]},0)}})
+  .filter(function(c){return c.sec>0});
+ $("legend").innerHTML=totals.map(function(c){
+  return "<span><i style=\"background:"+c.color+"\"></i>"+esc(c.name)+" "+fmt(c.sec)+"</span>"}).join("");
+}
+function renderApps(segs){
+ var byApp=new Map();
+ segs.forEach(function(s){
+  var key=s.domain||s.app;
+  if(!byApp.has(key))byApp.set(key,{name:key,app:s.app,sec:0,count:0,color:categoryOf(s).color});
+  var a=byApp.get(key);a.sec+=s.sec;a.count++;
+ });
+ var apps=[...byApp.values()].sort(function(a,b){return b.sec-a.sec}).slice(0,15);
+ var max=apps.length?apps[0].sec:1;
+ $("apps").innerHTML=apps.length?apps.map(function(a){
+  return '<div class="row"><div class="icon" style="background:'+a.color+'">'+esc(a.name.charAt(0).toUpperCase())+'</div>'
+   +'<div class="name"><b>'+esc(a.name)+'</b><span>'+a.count+' 回</span>'
+   +'<div class="bar"><i style="width:'+Math.round(a.sec/max*100)+'%;background:'+a.color+'"></i></div></div>'
+   +'<div class="time">'+fmt(a.sec)+"</div></div>"}).join("")
+  :'<p class="note">記録がありません。</p>';
+}
+function renderFocus(segs){
+ var r=range();
+ var dayStart=parseDate(state.date),dayEnd=new Date(dayStart);dayEnd.setDate(dayEnd.getDate()+1);
+ var bands=segs.filter(function(s){return s.focus&&s.focus!=="off"&&s.start<dayEnd&&s.end>dayStart});
+ var byMode=new Map();
+ bands.forEach(function(s){byMode.set(s.focus,(byMode.get(s.focus)||0)+s.sec)});
+ var html='<div class="focus-band">'+bands.map(function(s){
+   var left=Math.max(0,(s.start-dayStart)/86400000*100);
+   var width=Math.max(.3,(Math.min(s.end,dayEnd)-Math.max(s.start,dayStart))/86400000*100);
+   return '<i title="'+esc(s.focus)+'" style="left:'+left+"%;width:"+width+'%"></i>'}).join("")+"</div>"
+  +'<div class="hours"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>';
+ html+=byMode.size?[...byMode.entries()].sort(function(a,b){return b[1]-a[1]}).map(function(e){
+   return '<div class="row"><div class="icon" style="background:#5e5ce6">◐</div><div class="name"><b>'+esc(e[0])+'</b></div><div class="time">'+fmt(e[1])+"</div></div>"}).join("")
+  :'<p class="note">この日の集中モード記録がありません。</p>';
+ $("focus").innerHTML=html;
+}
+function drawBattery(){
+ var canvas=$("battery"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+ ctx.clearRect(0,0,W,H);
+ var dayStart=parseDate(state.date);
+ var byDevice=new Map();
+ state.segs.forEach(function(s){
+  if(state.device!=="all"&&s.device!==state.device)return;
+  var pct=parseFloat(s.battery);if(!isFinite(pct))return;
+  if(s.start.toDateString()!==dayStart.toDateString())return;
+  if(!byDevice.has(s.device))byDevice.set(s.device,[]);
+  byDevice.get(s.device).push([(s.start-dayStart)/86400000,pct]);
+  byDevice.get(s.device).push([(s.end-dayStart)/86400000,pct]);
+ });
+ var colors=["#30d158","#0a84ff","#ff453a","#bf5af2","#ff9f0a"];
+ ctx.strokeStyle="rgba(140,140,145,.35)";ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";
+ [0,50,100].forEach(function(pct){var y=H-22-(H-36)*pct/100;
+  ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-8,y);ctx.stroke();ctx.fillText(pct+"%",4,y+3)});
+ for(var h=0;h<=24;h+=6)ctx.fillText(h+"時",38+(W-46)*h/24-8,H-5);
+ var i=0,legend=[];
+ byDevice.forEach(function(points,device){
+  points.sort(function(a,b){return a[0]-b[0]});
+  ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=2.5;ctx.beginPath();
+  points.forEach(function(pt,j){var x=38+(W-46)*pt[0],y=H-22-(H-36)*pt[1]/100;
+   j?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.stroke();legend.push(device);i++;
+ });
+ $("battery-legend").textContent=legend.length?"デバイス: "+legend.join(" / "):"この日のバッテリー記録がありません。";
 }
 function renderLayout(){
-  const segs=(window._segs||[]).filter(s=>s.bounds.every(Number.isFinite)&&s.bounds[2]>0);
-  const dateVal=$("layout-date").value||new Date().toISOString().slice(0,10);
-  const secs=Number($("layout-slider").value);
-  const at=new Date(dateVal+"T00:00:00");at.setSeconds(secs);
-  $("layout-time").textContent=dateVal+" "+String(Math.floor(secs/3600)).padStart(2,"0")+":"+String(Math.floor(secs/60)%60).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
-  const day=segs.filter(s=>s.start.toDateString()===at.toDateString()&&s.start<=at);
-  const latest=new Map();
-  for(const s of day)latest.set(s.app,s);
-  const rects=[...latest.values()];
-  const maxX=Math.max(1512,...rects.map(s=>s.bounds[0]+s.bounds[2]));
-  const maxY=Math.max(982,...rects.map(s=>s.bounds[1]+s.bounds[3]));
-  const box=$("layout");box.style.aspectRatio=maxX+"/"+maxY;
-  const active=rects.find(s=>s.start<=at&&at<s.end);
-  box.innerHTML=rects.map(s=>{
-    const[x,y,w,h]=s.bounds;const isActive=s===active;
-    return '<div title="'+esc(s.app+" "+(s.domain||""))+'" style="position:absolute;left:'+(x/maxX*100)+'%;top:'+(y/maxY*100)+'%;width:'+(w/maxX*100)+'%;height:'+(h/maxY*100)+'%;border:2px solid '+(isActive?"var(--accent)":"var(--line)")+';background:color-mix(in srgb,var(--bar) '+(isActive?35:12)+'%,transparent);border-radius:8px;padding:4px;font-size:11px;overflow:hidden">'+esc(s.domain||s.app)+"</div>";
-  }).join("");
-  $("layout-note").textContent=rects.length?("その時刻までに現れたウィンドウ "+rects.length+" 件。濃い枠が前面です。"+(active&&active.battery?" バッテリー "+active.battery:"")):"この日の配置記録がありません。";
-  drawBattery(at);
+ var secs=Number($("layout-slider").value);
+ var at=parseDate(state.date);at.setSeconds(secs);
+ $("layout-time").textContent=String(Math.floor(secs/3600)).padStart(2,"0")+":"
+  +String(Math.floor(secs/60)%60).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
+ var segs=state.segs.filter(function(s){
+  return s.bounds.every(Number.isFinite)&&s.bounds[2]>0
+   &&s.start.toDateString()===at.toDateString()&&s.start<=at});
+ var latest=new Map();segs.forEach(function(s){latest.set(s.app,s)});
+ var rects=[...latest.values()];
+ var maxX=Math.max(1512,Math.max.apply(null,rects.map(function(s){return s.bounds[0]+s.bounds[2]}).concat([0])));
+ var maxY=Math.max(982,Math.max.apply(null,rects.map(function(s){return s.bounds[1]+s.bounds[3]}).concat([0])));
+ var box=$("layout");box.style.aspectRatio=maxX+"/"+maxY;
+ var active=rects.find(function(s){return s.start<=at&&at<s.end});
+ box.innerHTML=rects.map(function(s){
+  var b=s.bounds,isActive=s===active;
+  return '<div title="'+esc(s.app)+'" style="position:absolute;left:'+(b[0]/maxX*100)+"%;top:"+(b[1]/maxY*100)
+   +"%;width:"+(b[2]/maxX*100)+"%;height:"+(b[3]/maxY*100)
+   +"%;border:2px solid "+(isActive?"var(--accent)":"var(--line)")
+   +";background:"+(isActive?"rgba(10,132,255,.25)":"rgba(140,140,145,.12)")
+   +';border-radius:8px;padding:4px;font-size:11px;overflow:hidden">'+esc(s.domain||s.app)+"</div>"}).join("");
+ $("layout-note").textContent=rects.length
+  ?"その時刻までに現れたウィンドウ "+rects.length+" 件。青い枠が前面です。"+(active&&active.battery?" バッテリー "+active.battery:"")
+  :"この日の配置記録がありません。";
 }
-function drawBattery(at){
-  const canvas=$("battery-chart");if(!canvas)return;
-  const ctx=canvas.getContext("2d");const W=canvas.width,H=canvas.height;
-  ctx.clearRect(0,0,W,H);
-  const dayStart=new Date(at);dayStart.setHours(0,0,0,0);
-  const byDevice=new Map();
-  for(const s of (window._segs||[])){
-    const pct=parseFloat(s.battery);if(!Number.isFinite(pct))continue;
-    if(s.start.toDateString()!==at.toDateString())continue;
-    if(!byDevice.has(s.device))byDevice.set(s.device,[]);
-    byDevice.get(s.device).push([(s.start-dayStart)/86400000,pct]);
-    byDevice.get(s.device).push([(s.end-dayStart)/86400000,pct]);
-  }
-  const colors=["#2e7d4f","#1565c0","#c62828","#6a1b9a","#ef6c00"];
-  ctx.strokeStyle="rgba(128,128,128,.4)";ctx.fillStyle="rgba(128,128,128,.9)";ctx.font="11px sans-serif";
-  for(const pct of [0,25,50,75,100]){const y=H-20-(H-40)*pct/100;ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(W-8,y);ctx.stroke();ctx.fillText(pct+"%",2,y+3);}
-  for(let h=0;h<=24;h+=4){const x=36+(W-44)*h/24;ctx.fillText(h+"時",x-8,H-4);}
-  let i=0;const legend=[];
-  for(const [device,points] of byDevice){
-    points.sort((a,b)=>a[0]-b[0]);
-    ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=2;ctx.beginPath();
-    points.forEach(([x,pct],j)=>{const px=36+(W-44)*x;const py=H-20-(H-40)*pct/100;j?ctx.lineTo(px,py):ctx.moveTo(px,py);});
-    ctx.stroke();legend.push(device);i++;
-  }
-  $("battery-legend").textContent=legend.length?("デバイス: "+legend.join(" / ")):"この日のバッテリー記録がありません。";
+function renderStats(segs,total){
+ var sns=segs.filter(function(s){return categoryOf(s).name==="SNS"})
+  .reduce(function(a,s){return a+s.sec},0);
+ var longest=segs.reduce(function(a,s){return Math.max(a,s.sec)},0);
+ var days=state.mode==="week"?7:1;
+ var items=[
+  [fmt(total/days),"1日平均"],[fmt(sns),"SNS"],[segs.length+" 回","切り替え"],
+  [fmt(longest),"最長セッション"],[fmt(total/days*365),"年換算（1日平均から）"]
+ ];
+ $("stats").innerHTML=items.map(function(i){
+  return '<div class="stat"><b>'+esc(i[0])+"</b><span>"+esc(i[1])+"</span></div>"}).join("");
 }
-$("layout-date").value=new Date().toISOString().slice(0,10);
-$("layout-slider").addEventListener("input",renderLayout);
-$("layout-date").addEventListener("change",renderLayout);
-let layoutTimer=null;
-$("layout-play").addEventListener("click",()=>{
-  if(layoutTimer){clearInterval(layoutTimer);layoutTimer=null;$("layout-play").textContent="再生";return}
-  $("layout-play").textContent="停止";
-  layoutTimer=setInterval(()=>{const sl=$("layout-slider");sl.value=(Number(sl.value)+60)%86400;renderLayout()},200);
-});
-document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",()=>{
-  days=Number(b.dataset.days);
-  document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-  load();
-}));
+function statsJson(segs,total){
+ var byApp={},byCategory={},byDevice={},byFocus={};
+ segs.forEach(function(s){
+  var key=s.domain||s.app;byApp[key]=(byApp[key]||0)+Math.round(s.sec);
+  var c=categoryOf(s).name;byCategory[c]=(byCategory[c]||0)+Math.round(s.sec);
+  byDevice[s.device]=(byDevice[s.device]||0)+Math.round(s.sec);
+  if(s.focus)byFocus[s.focus]=(byFocus[s.focus]||0)+Math.round(s.sec);
+ });
+ var r=range();
+ return{schema:"app-usage-stats/v1",mode:state.mode,date:state.date,device:state.device,
+  range:{start:r.start.toISOString(),end:r.end.toISOString()},
+  total_seconds:Math.round(total),sessions:segs.length,
+  by_app_seconds:byApp,by_category_seconds:byCategory,
+  by_device_seconds:byDevice,by_focus_seconds:byFocus};
+}
+// --- 操作 ---
+document.querySelectorAll("[data-mode]").forEach(function(b){
+ b.addEventListener("click",function(){state.mode=b.dataset.mode;fetchSegs()})});
+$("date").addEventListener("change",function(){state.date=$("date").value||todayStr();fetchSegs()});
+$("today").addEventListener("click",function(){state.date=todayStr();fetchSegs()});
+function shift(days){var d=parseDate(state.date);d.setDate(d.getDate()+days*(state.mode==="week"?7:1));
+ state.date=fmtDate(d);fetchSegs()}
+$("prev").addEventListener("click",function(){shift(-1)});
+$("next").addEventListener("click",function(){shift(1)});
 $("exclude-idle").addEventListener("change",render);
-window.addEventListener("load",()=>{
-  const init=()=>{if(!window.google||!google.accounts)return setTimeout(init,200);
-    tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
-      callback:r=>{if(r.access_token){accessToken=r.access_token;$("login").textContent="接続済み";load()}}});};
-  init();
+$("layout-slider").addEventListener("input",renderLayout);
+var layoutTimer=null;
+$("layout-play").addEventListener("click",function(){
+ if(layoutTimer){clearInterval(layoutTimer);layoutTimer=null;$("layout-play").textContent="再生";return}
+ $("layout-play").textContent="停止";
+ layoutTimer=setInterval(function(){var sl=$("layout-slider");
+  sl.value=(Number(sl.value)+60)%86400;renderLayout()},200);
 });
-$("login").addEventListener("click",()=>{if(tokenClient)tokenClient.requestAccessToken()});
+$("signin-btn").addEventListener("click",async function(){
+ await requestToken(true);fetchSegs()});
+$("copy-json").addEventListener("click",function(){
+ var segs=visible(),total=segs.reduce(function(a,s){return a+s.sec},0);
+ var text=JSON.stringify(statsJson(segs,total),null,2);
+ $("json-preview").hidden=false;$("json-preview").textContent=text;
+ navigator.clipboard&&navigator.clipboard.writeText(text);
+});
+$("download-json").addEventListener("click",function(){
+ var segs=visible(),total=segs.reduce(function(a,s){return a+s.sec},0);
+ var blob=new Blob([JSON.stringify(statsJson(segs,total),null,2)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="usage-"+state.date+".json";a.click();URL.revokeObjectURL(a.href);
+});
+$("date").value=state.date;
+fetchSegs();
 </script>
 </body>
 </html>
@@ -1882,6 +2113,13 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname === "/health") return new Response("ok");
+    if (url.pathname === "/usage/api") {
+      return Response.json({
+        schema: "app-usage-stats/v1",
+        description: "統計JSONは認証後に /usage?format=json&mode=day|week&date=YYYY-MM-DD&device=all|<device> で取得できます。カレンダー認証が必要なため、このエンドポイント自体はデータを返しません。",
+        example: "/usage?format=json&mode=day&date=2026-12-27&device=all",
+      });
+    }
     if (url.pathname === "/usage") return new Response(USAGE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
     return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
   }
