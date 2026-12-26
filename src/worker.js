@@ -1725,6 +1725,12 @@ td{border:1px solid color-mix(in srgb,var(--line) 40%,transparent)}
 <section><h2>アプリ・ドメイン別</h2><div id="apps"></div></section>
 <section><h2>カテゴリ別</h2><div id="cats"></div></section>
 <section><h2>端末別</h2><div id="devices"></div></section>
+<section><h2>集中モード別</h2><div id="focus"></div></section>
+<section><h2>ウィンドウ配置の再現</h2>
+<div class="controls"><input type="date" id="layout-date"><button id="layout-play">再生</button><span id="layout-time"></span></div>
+<input type="range" id="layout-slider" min="0" max="1439" value="720" style="width:100%">
+<div id="layout" style="position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--line) 12%,transparent)"></div>
+<p class="sub" id="layout-note"></p></section>
 <section><h2>曜日×時刻</h2><div class="scroll" id="heat"></div></section>
 </main>
 <script>
@@ -1765,7 +1771,9 @@ function render(){
   const segs=events.map(e=>{
     const p=(e.extendedProperties&&e.extendedProperties.private)||{};
     const start=new Date(e.start.dateTime),end=new Date(e.end.dateTime);
-    return{name:e.summary||"(無題)",domain:p.domain||"",path:p.path||"",device:p.device||"(旧記録)",idle:Number(p.idle_sec||0),start,end,sec:(end-start)/1000};
+    const desc={};(e.description||"").split("\n").forEach(line=>{const i=line.indexOf("=");if(i>0)desc[line.slice(0,i)]=line.slice(i+1)});
+    return{name:e.summary||"(無題)",domain:p.domain||"",path:p.path||"",device:p.device||"(旧記録)",focus:p.focus_mode||desc.focus_mode||"",battery:p.battery||desc.battery||"",idle:Number(p.idle_sec||0),start,end,sec:(end-start)/1000,
+      bounds:[desc.window_x,desc.window_y,desc.window_w,desc.window_h].map(Number),app:desc.app||e.summary||""};
   }).filter(s=>s.sec>0&&(!excludeIdle||s.idle<120));
   const total=segs.reduce((a,s)=>a+s.sec,0);
   const sns=segs.filter(s=>category(s.name,s.domain)==="SNS").reduce((a,s)=>a+s.sec,0);
@@ -1773,15 +1781,17 @@ function render(){
   const perDay=total/Math.max(days,1);
   $("stats").innerHTML=[["合計",fmt(total)],["SNS",fmt(sns)],["1日平均",fmt(perDay)],["年換算",fmt(perDay*365)],["セッション数",segs.length+"回"],["最長セッション",fmt(longest)]]
     .map(([k,v])=>'<div class="stat"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join("");
-  const byApp=new Map(),byCat=new Map(),byDev=new Map();
+  const byApp=new Map(),byCat=new Map(),byDev=new Map(),byFocus=new Map();
   for(const s of segs){
     const key=s.domain?(s.path?s.domain+"/"+s.path:s.domain):s.name;byApp.set(key,(byApp.get(key)||0)+s.sec);
     byDev.set(s.device,(byDev.get(s.device)||0)+s.sec);
+    if(s.focus)byFocus.set(s.focus,(byFocus.get(s.focus)||0)+s.sec);
     const c=category(s.name,s.domain);byCat.set(c,(byCat.get(c)||0)+s.sec);
   }
   const bars=map=>{const rows=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,30);const max=rows.length?rows[0][1]:1;
     return rows.map(([k,v])=>'<div class="row"><span class="name">'+esc(k)+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.max(1,v/max*100)+'%"></span></span><span class="val">'+esc(fmt(v))+'</span></div>').join("")||"<p>記録がありません。</p>"};
-  $("apps").innerHTML=bars(byApp);$("cats").innerHTML=bars(byCat);$("devices").innerHTML=bars(byDev);
+  $("apps").innerHTML=bars(byApp);$("cats").innerHTML=bars(byCat);$("devices").innerHTML=bars(byDev);$("focus").innerHTML=bars(byFocus);
+  window._segs=segs;renderLayout();
   const heat=Array.from({length:7},()=>Array(24).fill(0));
   for(const s of segs){let t=new Date(s.start);while(t<s.end){const next=new Date(t);next.setMinutes(60,0,0);
     const chunk=Math.min(next,s.end);heat[(t.getDay()+6)%7][t.getHours()]+=(chunk-t)/1000;t=next;}}
@@ -1791,9 +1801,67 @@ function render(){
   heat.forEach((row,i)=>{html+="<tr><th>"+dayNames[i]+"</th>"+row.map(v=>'<td title="'+esc(fmt(v))+'" style="background:color-mix(in srgb,var(--bar) '+Math.round(v/hmax*85)+'%,transparent)"></td>').join("")+"</tr>"});
   $("heat").innerHTML=html+"</table>";
 }
+function renderLayout(){
+  const segs=(window._segs||[]).filter(s=>s.bounds.every(Number.isFinite)&&s.bounds[2]>0);
+  const dateVal=$("layout-date").value||new Date().toISOString().slice(0,10);
+  const mins=Number($("layout-slider").value);
+  const at=new Date(dateVal+"T00:00:00");at.setMinutes(mins);
+  $("layout-time").textContent=dateVal+" "+String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+  const day=segs.filter(s=>s.start.toDateString()===at.toDateString()&&s.start<=at);
+  const latest=new Map();
+  for(const s of day)latest.set(s.app,s);
+  const rects=[...latest.values()];
+  const maxX=Math.max(1512,...rects.map(s=>s.bounds[0]+s.bounds[2]));
+  const maxY=Math.max(982,...rects.map(s=>s.bounds[1]+s.bounds[3]));
+  const box=$("layout");box.style.aspectRatio=maxX+"/"+maxY;
+  const active=rects.find(s=>s.start<=at&&at<s.end);
+  box.innerHTML=rects.map(s=>{
+    const[x,y,w,h]=s.bounds;const isActive=s===active;
+    return '<div title="'+esc(s.app+" "+(s.domain||""))+'" style="position:absolute;left:'+(x/maxX*100)+'%;top:'+(y/maxY*100)+'%;width:'+(w/maxX*100)+'%;height:'+(h/maxY*100)+'%;border:2px solid '+(isActive?"var(--accent)":"var(--line)")+';background:color-mix(in srgb,var(--bar) '+(isActive?35:12)+'%,transparent);border-radius:8px;padding:4px;font-size:11px;overflow:hidden">'+esc(s.domain||s.app)+"</div>";
+  }).join("");
+  $("layout-note").textContent=rects.length?("その時刻までに現れたウィンドウ "+rects.length+" 件。濃い枠が前面です。"+(active&&active.battery?" バッテリー "+active.battery:"")):"この日の配置記録がありません。";
+}
+$("layout-date").value=new Date().toISOString().slice(0,10);
+$("layout-slider").addEventListener("input",renderLayout);
+$("layout-date").addEventListener("change",renderLayout);
+let layoutTimer=null;
+$("layout-play").addEventListener("click",()=>{
+  if(layoutTimer){clearInterval(layoutTimer);layoutTimer=null;$("layout-play").textContent="再生";return}
+  $("layout-play").textContent="停止";
+  layoutTimer=setInterval(()=>{const sl=$("layout-slider");sl.value=(Number(sl.value)+5)%1440;renderLayout()},200);
+});
 document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",()=>{
   days=Number(b.dataset.days);
-  document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  function renderLayout(){
+  const segs=(window._segs||[]).filter(s=>s.bounds.every(Number.isFinite)&&s.bounds[2]>0);
+  const dateVal=$("layout-date").value||new Date().toISOString().slice(0,10);
+  const mins=Number($("layout-slider").value);
+  const at=new Date(dateVal+"T00:00:00");at.setMinutes(mins);
+  $("layout-time").textContent=dateVal+" "+String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+  const day=segs.filter(s=>s.start.toDateString()===at.toDateString()&&s.start<=at);
+  const latest=new Map();
+  for(const s of day)latest.set(s.app,s);
+  const rects=[...latest.values()];
+  const maxX=Math.max(1512,...rects.map(s=>s.bounds[0]+s.bounds[2]));
+  const maxY=Math.max(982,...rects.map(s=>s.bounds[1]+s.bounds[3]));
+  const box=$("layout");box.style.aspectRatio=maxX+"/"+maxY;
+  const active=rects.find(s=>s.start<=at&&at<s.end);
+  box.innerHTML=rects.map(s=>{
+    const[x,y,w,h]=s.bounds;const isActive=s===active;
+    return '<div title="'+esc(s.app+" "+(s.domain||""))+'" style="position:absolute;left:'+(x/maxX*100)+'%;top:'+(y/maxY*100)+'%;width:'+(w/maxX*100)+'%;height:'+(h/maxY*100)+'%;border:2px solid '+(isActive?"var(--accent)":"var(--line)")+';background:color-mix(in srgb,var(--bar) '+(isActive?35:12)+'%,transparent);border-radius:8px;padding:4px;font-size:11px;overflow:hidden">'+esc(s.domain||s.app)+"</div>";
+  }).join("");
+  $("layout-note").textContent=rects.length?("その時刻までに現れたウィンドウ "+rects.length+" 件。濃い枠が前面です。"+(active&&active.battery?" バッテリー "+active.battery:"")):"この日の配置記録がありません。";
+}
+$("layout-date").value=new Date().toISOString().slice(0,10);
+$("layout-slider").addEventListener("input",renderLayout);
+$("layout-date").addEventListener("change",renderLayout);
+let layoutTimer=null;
+$("layout-play").addEventListener("click",()=>{
+  if(layoutTimer){clearInterval(layoutTimer);layoutTimer=null;$("layout-play").textContent="再生";return}
+  $("layout-play").textContent="停止";
+  layoutTimer=setInterval(()=>{const sl=$("layout-slider");sl.value=(Number(sl.value)+5)%1440;renderLayout()},200);
+});
+document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   load();
 }));
 $("exclude-idle").addEventListener("change",render);
