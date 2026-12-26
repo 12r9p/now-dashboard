@@ -1,0 +1,1819 @@
+// 静的HTMLを返すWorker。Google認証とCalendar APIの呼び出しはブラウザ側で行う。
+const HTML = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8f5">
+<title>Now Dashboard</title>
+<script>
+(() => {
+  let mode = "auto";
+  try { const saved = localStorage.getItem("now-dashboard.theme.v1"); if (["light", "dark", "auto"].includes(saved)) mode = saved; } catch {}
+  document.documentElement.dataset.theme = mode === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode;
+})();
+</script>
+<style id="dashboard-styles">
+  :root {
+    color-scheme: light;
+    --s0: 0px; --s8: 8px; --s16: 16px; --s24: 24px; --s32: 32px;
+    --s25: 25px; --s50: 50px; --s75: 75px;
+    --bg: #f6f8f5; --panel: #ffffff; --surface: #eaf0eb; --input: #f3f6f3;
+    --line: #7c8d84; --text: #17251e; --muted: #40554a;
+    --accent: #23613a; --accent-soft: #e1f0e2; --on-accent: #ffffff;
+    --warning: #855000; --warning-soft: #fff0d5;
+    --plan: #254d87; --plan-bg: #e5edfb; --plan-line: #5474a5;
+    --fixed: #3e4055; --fixed-bg: #eeeef4; --fixed-line: #79798d;
+    --glow: #d7e6db66; --past: #17251e08; --shadow: 0 8px 32px #17251e12;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #070c10; --panel: #0e171d; --surface: #19272f; --input: #0a1218;
+    --line: #647d89; --text: #f3f8fa; --muted: #c0d1da;
+    --accent: #bdecb5; --accent-soft: #183823; --on-accent: #102016;
+    --warning: #ffd08c; --warning-soft: #382819;
+    --plan: #deebff; --plan-bg: #1b304a; --plan-line: #829fc8;
+    --fixed: #eeedf9; --fixed-bg: #262836; --fixed-line: #9394ac;
+    --glow: #14262e66; --past: #ffffff05; --shadow: 0 8px 32px #00000040;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: var(--s0); background: radial-gradient(ellipse at 50% 0%, var(--glow), transparent 65%), var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; }
+  button, summary, input { touch-action: manipulation; }
+  button { min-height: 48px; border: 1px solid transparent; border-radius: 12px; padding: var(--s8) var(--s24); font-weight: 700; background: var(--accent); color: var(--on-accent); cursor: pointer; transition: background .15s, border-color .15s; }
+  button:hover:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
+  button:disabled { opacity: 1; cursor: not-allowed; border-style: dashed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  :root { --header-height: 104px; }
+  #app-header { max-width: 920px; margin: var(--s0) auto; padding: var(--s16) var(--s24); display: flex; justify-content: space-between; gap: var(--s16); align-items: center; }
+  .brand { margin-bottom: var(--s8); color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .2em; }
+  #clock { font-size: clamp(24px, 5vw, 32px); line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  #date, #account { font-size: 12px; color: var(--muted); }
+  #date { margin-top: var(--s8); }
+  #account { text-align: right; padding: var(--s8) var(--s16); border: 1px solid var(--line); border-radius: 24px; background: var(--panel); }
+  .header-tools { display: flex; align-items: center; gap: var(--s8); min-width: 0; }
+  .theme-control { display: flex; align-items: center; justify-content: space-between; gap: var(--s16); color: var(--muted); }
+  #theme-mode { min-height: 44px; max-width: 100%; padding: var(--s8); border: 1px solid var(--line); border-radius: 10px; background: var(--input); color: var(--text); }
+  .pip-tools { display: flex; align-items: center; gap: var(--s0); }
+  #pip-note { margin: var(--s8) var(--s0) var(--s0); color: var(--warning); font-size: 12px; }
+  main { max-width: 920px; margin: var(--s0) auto; padding: var(--s0) var(--s24) var(--s75); }
+  #app { display: grid; gap: var(--s25); }
+  #signin, .focus, .next, .today-section, details { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+  #signin { padding: var(--s75) var(--s25); text-align: center; margin-bottom: var(--s25); }
+  #signin h1 { margin: var(--s0) var(--s0) var(--s16); font-size: clamp(26px, 6vw, 40px); line-height: 1.5; letter-spacing: -.04em; }
+  #signin p { color: var(--muted); margin: var(--s16) var(--s0); }
+  #login { margin-top: var(--s16); }
+  #login-err { font-size: 14px; }
+  .focus { --state: var(--accent); height: calc(100vh - var(--header-height)); height: calc(100dvh - var(--header-height)); display: flex; flex-direction: column; gap: var(--s16); min-height: 0; overflow-y: auto; text-align: center; padding: var(--s25); border-top: 2px solid var(--line); scrollbar-gutter: stable; }
+  .focus-heading, .focus-controls { flex: 0 0 auto; min-width: 0; }
+  .focus-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); margin-bottom: var(--s8); }
+  .focus[data-state="recording"] { border-top-color: var(--accent); }
+  .focus.overtime { --state: var(--warning); border-top-color: var(--warning); }
+  .eyebrow { display: inline-flex; align-items: center; gap: var(--s8); padding: var(--s8) var(--s16); border-radius: 24px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; margin: var(--s0); }
+  .eyebrow::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .focus[data-state="recording"] .eyebrow { background: var(--accent-soft); color: var(--state); }
+  .focus.overtime .eyebrow { background: var(--warning-soft); color: var(--state); }
+  #focus-title { max-width: 680px; margin: var(--s0) auto; font-size: clamp(24px, 4vmin, 44px); line-height: 1.35; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
+  #focus-meta { font-size: 13px; color: var(--muted); margin: var(--s8) var(--s0) var(--s0); overflow-wrap: anywhere; }
+  .focus-time { flex: 1 0 120px; min-height: 120px; display: flex; align-items: center; justify-content: center; container-type: size; }
+  .timer { position: relative; width: min(100%, 64vmin, 400px); width: min(100cqw, 100cqh, clamp(120px, 64vmin, 400px)); aspect-ratio: 1; margin: var(--s0) auto; container-type: inline-size; }
+  .timer svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  .ring-track, .ring-progress { fill: none; stroke-width: 4; }
+  .ring-track { stroke: var(--line); }
+  .ring-progress { stroke: var(--state); stroke-linecap: round; transition: stroke-dashoffset .6s linear; }
+  .timer-copy { position: absolute; inset: var(--s16); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #timer-label { font-size: clamp(10px, 4cqw, 13px); color: var(--muted); margin-bottom: var(--s8); }
+  #timer-value { font-size: clamp(20px, 18cqw, 72px); line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.045em; white-space: nowrap; }
+  #timer-unit { font-size: clamp(10px, 3.5cqw, 12px); color: var(--muted); letter-spacing: .08em; margin-top: var(--s8); }
+  #timer-note { font-size: 11px; color: var(--muted); margin-top: var(--s8); max-width: 220px; }
+  #timer-note:empty, #focus-meta:empty, #destination:empty { display: none; }
+  .focus.overtime #timer-note { color: var(--warning); }
+  #record-form { max-width: 560px; margin: var(--s0) auto; display: grid; gap: var(--s8); }
+  #manual-field { text-align: left; }
+  #manual-field label { font-size: 13px; display: block; color: var(--muted); margin-bottom: var(--s8); }
+  input { min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: var(--s8) var(--s16); background: var(--input); color: var(--text); }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  #task-name { width: 100%; font-size: 16px; }
+  #manual-field .chip-field { margin-top: var(--s8); }
+  .chip-field { border: 0; padding: var(--s0); margin: var(--s0); text-align: left; min-width: 0; }
+  .chip-field legend { padding: var(--s0); color: var(--muted); font-size: 12px; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s8); margin-top: var(--s8); }
+  .chip { min-height: 44px; padding: var(--s8) var(--s16); border-radius: 10px; border-color: var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 500; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .start-options { display: grid; gap: var(--s8); margin-top: var(--s8); }
+  .operation-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s8); }
+  .field-label { display: flex; align-items: center; gap: var(--s8); color: var(--muted); font-size: 12px; }
+  .field-label label { margin-bottom: var(--s0); }
+  #destination-chips { position: relative; flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--s8); }
+  #destination-chips .chip { flex: 0 0 auto; }
+  #start-chips { margin-top: var(--s0); }
+  #start-chips .chip { flex: 1; padding-inline: var(--s8); }
+  .time-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s8) var(--s16); }
+  .time-row label { font-size: 12px; color: var(--muted); }
+  #start-time { flex: 1; max-width: 176px; font-variant-numeric: tabular-nums; }
+  #start-preview { color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .field-note { font-size: 11px; color: var(--muted); margin: var(--s0); }
+  .edit-actions { display: flex; gap: var(--s8); }
+  #goal { max-width: 560px; margin: var(--s0) auto var(--s8); padding: var(--s8) var(--s16); display: flex; align-items: center; justify-content: space-between; gap: var(--s8); background: var(--input); border: 1px solid var(--line); border-radius: 16px; font-variant-numeric: tabular-nums; text-align: left; }
+  #goal-time { display: block; font-size: 12px; color: var(--muted); }
+  #goal-remaining { display: block; font-size: clamp(16px, 2.5vmin, 24px); font-weight: 600; color: var(--state); overflow-wrap: anywhere; }
+  #extend-goal { flex-shrink: 0; }
+  #edit-start { justify-self: center; background: transparent; margin: var(--s0); }
+  #record-button { width: 100%; font-size: 18px; min-height: 56px; box-shadow: 0 4px 16px #00000020; }
+  #record-button.is-recording { color: var(--text); border-color: var(--line); background: var(--surface); }
+  #record-button.is-recording:hover:not(:disabled) { border-color: var(--state); }
+  #discard-actions { display: grid; justify-items: center; gap: var(--s8); }
+  #discard-record { background: transparent; }
+  #discard-record[data-confirm="true"] { color: var(--warning); border-color: var(--warning); }
+  #destination { color: var(--warning); font-size: 12px; margin: var(--s8) auto var(--s0); max-width: 560px; overflow-wrap: anywhere; }
+  #feedback { margin: var(--s8) var(--s0) var(--s0); padding: var(--s8) var(--s16); border: 1px solid var(--accent); border-radius: 16px; background: var(--accent-soft); color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+  #feedback:empty { display: none; }
+  #feedback[data-kind="error"] { border-color: var(--warning); background: var(--warning-soft); }
+  .next { padding: var(--s25); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s24); align-items: baseline; }
+  .next h2 { margin: var(--s0); font-size: 12px; font-weight: 500; color: var(--muted); }
+  #next-title { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  #next-meta { color: var(--muted); font-size: 12px; margin-top: var(--s8); }
+  details { padding: var(--s0) var(--s25); }
+  summary { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: var(--s16); cursor: pointer; font-size: 14px; color: var(--muted); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 24px; font-weight: 400; }
+  details[open] summary::after { content: "−"; }
+  .detail-body { padding: var(--s0) var(--s0) var(--s24); }
+  ul { list-style: none; padding: var(--s0); margin: var(--s0); }
+  li { display: flex; justify-content: space-between; gap: var(--s16); padding: var(--s16) var(--s0); border-bottom: 1px solid var(--line); font-size: 14px; }
+  li:last-child { border-bottom: 0; padding-bottom: var(--s0); }
+  .ev-info { min-width: 0; overflow-wrap: anywhere; }
+  .ev-cal { color: var(--muted); display: block; font-size: 12px; margin-top: var(--s8); }
+  .ev-time, .cd { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+  .cd { color: var(--accent); }
+  .empty { color: var(--muted); font-size: 13px; }
+  .today-section { padding: var(--s25); }
+  .today-section h2 { font-size: 18px; font-weight: 650; margin: var(--s0) var(--s0) var(--s8); }
+  .section-note { color: var(--muted); font-size: 12px; margin: var(--s0) var(--s0) var(--s16); }
+  #today li { display: block; padding-left: var(--s16); border-left: 2px solid var(--line); }
+  .plan-time { display: block; color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .plan-title { display: block; margin-top: var(--s8); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .actual { display: block; margin-top: var(--s8); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .unrecorded { display: block; margin-top: var(--s8); color: var(--muted); font-size: 12px; }
+  .focus-column, .day-column { display: grid; gap: var(--s25); align-content: start; min-width: 0; }
+  .focus-column { display: block; }
+  .timeline-section { min-width: 0; padding: var(--s25); background: var(--panel); border: 1px solid var(--line); border-radius: 24px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); margin-bottom: var(--s8); }
+  .section-header h2 { margin: var(--s0); font-size: 18px; }
+  #selection-note, #plan-status { margin: var(--s8) var(--s0); font-size: 12px; color: var(--warning); }
+  #selection-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s8); margin-top: var(--s8); }
+  #all-day { display: flex; flex-wrap: wrap; gap: var(--s8); margin-bottom: var(--s16); }
+  .all-day-item { font-size: 12px; padding: var(--s8); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--surface); }
+  .timeline-head { display: grid; grid-template-columns: var(--s50) repeat(3, minmax(0, 1fr)); gap: var(--s8); font-size: 12px; text-align: center; padding-bottom: var(--s8); }
+  #timeline-head { position: sticky; top: 0; background: var(--panel); z-index: 4; padding-top: var(--s8); }
+  .timeline-head .plan-heading { color: var(--plan); }
+  .timeline-head .actual-heading { color: var(--accent); }
+  #timeline-scroll { position: relative; max-height: 640px; max-height: min(70svh, 750px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border: 1px solid var(--line); border-radius: 12px; }
+  #timeline { position: relative; --hour: 112px; isolation: isolate; }
+  .timeline-past { position: absolute; inset: 0 0 auto; background: var(--past); pointer-events: none; }
+  .hour-line { position: absolute; left: var(--s0); right: var(--s0); border-top: 1px solid var(--line); pointer-events: none; }
+  .hour-label { position: absolute; top: var(--s8); left: var(--s8); font-size: 11px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .timeline-lanes { position: absolute; inset: 0 var(--s8) 0 var(--s50); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8); }
+  .timeline-lane { position: relative; min-width: 0; border-left: 1px solid var(--line); }
+  .timeline-block { position: absolute; min-height: 48px; min-width: 0; padding: var(--s8); border: 1px solid var(--plan-line); border-radius: 8px; background: var(--plan-bg); color: var(--plan); font-size: 13px; line-height: 1.45; text-align: left; overflow: hidden; overflow-wrap: anywhere; font-weight: 500; }
+  button.timeline-block { cursor: pointer; }
+  .timeline-block span { display: block; }
+  .block-time { font-size: 11px; font-variant-numeric: tabular-nums; }
+  .block-title { font-weight: 650; }
+  .timeline-block.compact { padding: var(--s0) var(--s8); display: flex; flex-direction: column; justify-content: center; }
+  .timeline-block.compact .block-title { margin: var(--s0); font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .timeline-block.compact .block-time { font-size: 10px; line-height: 1.3; }
+  .timeline-block.compact .block-status { display: none; }
+  .block-status { margin-top: var(--s8); font-size: 11px; }
+  .timeline-block.fixed { border-style: dashed; background: var(--fixed-bg); border-color: var(--fixed-line); color: var(--fixed); }
+  .timeline-block.actual { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .timeline-block.past { opacity: 1; }
+  .timeline-block.current { border-width: 2px; border-color: var(--accent); }
+  .timeline-block.missed { border-color: var(--warning); border-style: dashed; }
+  .timeline-block[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; z-index: 2; }
+  .timeline-block:disabled { opacity: 1; }
+  #now-line { position: absolute; left: var(--s0); right: var(--s0); height: 2px; background: var(--warning); pointer-events: none; z-index: 3; }
+  #now-label { position: absolute; left: var(--s0); bottom: 2px; padding: var(--s0) var(--s8); background: var(--warning-soft); color: var(--warning); font-size: 11px; font-variant-numeric: tabular-nums; }
+  #timeline-empty { color: var(--muted); font-size: 13px; }
+  .plan-pick { display: block; width: 100%; padding: var(--s8) var(--s0); background: transparent; color: var(--text); text-align: left; font-size: 16px; overflow-wrap: anywhere; }
+  .plan-pick:disabled { opacity: 1; }
+  #today li[data-missed="true"] { border-left-color: var(--warning); }
+  #today li[data-missed="true"] .unrecorded { color: var(--warning); }
+  html.pip-root, html.pip-root body { width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; overflow: hidden; overscroll-behavior: none; }
+  body.pip-body { padding: clamp(2px, 2vmin, 10px); background: var(--bg); }
+  .pip-card { --state: var(--accent); display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; gap: clamp(2px, 2vmin, 10px); padding: clamp(4px, 3vmin, 20px); border: 1px solid var(--line); border-top: 2px solid var(--state); border-radius: clamp(6px, 4vmin, 20px); background: var(--panel); line-height: 1.3; }
+  .pip-card.overtime { --state: var(--warning); }
+  .pip-card > *, .pip-card p, .pip-card h1 { min-width: 0; }
+  .pip-card p, .pip-card h1 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pip-heading, .pip-details, .pip-controls { flex: 0 0 auto; }
+  .pip-status, .pip-goal, .pip-label, .pip-unit, .pip-help { font-size: clamp(11px, 3.5vmin, 14px); color: var(--muted); }
+  .pip-status, .pip-remaining { color: var(--state); }
+  .pip-title { font-size: clamp(12px, 6vmin, 30px); line-height: 1.2; }
+  .pip-time { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .pip-time > * { flex: 0 0 auto; }
+  .pip-timer { font-size: clamp(16px, min(14vw, 20vh), 88px); line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .pip-remaining { font-size: clamp(11px, 4vmin, 18px); }
+  .pip-controls { display: flex; flex-direction: column; gap: clamp(2px, 1vmin, 6px); }
+  .pip-actions { display: flex; flex-wrap: nowrap; gap: clamp(4px, 2vmin, 10px); }
+  .pip-actions button { flex: 1 1 0; min-width: 0; min-height: 44px; height: clamp(44px, 12vh, 56px); padding: 0 clamp(2px, 2vmin, 10px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(11px, 3.8vmin, 16px); line-height: 1.2; }
+  .pip-actions button:focus-visible { outline-offset: -3px; }
+  .pip-feedback { font-size: clamp(11px, 3.5vmin, 14px); color: var(--text); }
+  .pip-feedback:empty, .pip-help:empty { display: none; }
+  .pip-feedback[data-kind="error"], .pip-discard[data-confirm="true"] { color: var(--warning); }
+  @media (max-height: 360px), (max-width: 260px) {
+    .pip-goal { display: none; }
+  }
+  @media (max-height: 300px), (max-width: 220px) {
+    .pip-details, .pip-status { display: none; }
+  }
+  @media (max-height: 240px) {
+    .pip-unit, .pip-controls > .pip-help { display: none; }
+  }
+  @media (max-height: 180px) {
+    .pip-label { display: none; }
+    .pip-card { padding: 2px; gap: 2px; }
+    .pip-title { font-size: clamp(12px, 8vh, 16px); }
+  }
+  @media (max-height: 140px) {
+    .pip-feedback { display: none; }
+    .pip-timer { font-size: clamp(12px, 14vh, 20px); }
+  }
+  .pip-source-video { position: fixed; width: 1px; height: 1px; left: -8px; bottom: 0; pointer-events: none; }
+  .icon-button, .help-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: var(--s8); border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 12px; }
+  .icon-button svg { width: 24px; height: 24px; }
+  .help-button { border-color: transparent; border-radius: 50%; font-size: 14px; background: transparent; }
+  .help-button::before { content: "?"; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; line-height: 18px; text-align: center; }
+  .help-button[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+  .section-title { display: flex; align-items: center; gap: var(--s8); min-width: 0; }
+  #settings-panel { width: min(440px, calc(100% - var(--s32))); max-height: calc(100dvh - var(--s32)); padding: var(--s25); border: 1px solid var(--line); border-radius: 24px; background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+  #settings-panel::backdrop { background: #00000080; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; gap: var(--s16); margin-bottom: var(--s25); }
+  .panel-header h2 { margin: var(--s0); font-size: 20px; }
+  #help-popover { position: fixed; z-index: 10; inset: auto; width: min(320px, calc(100vw - var(--s32))); max-height: calc(100dvh - var(--s32)); overflow-y: auto; margin: var(--s0); padding: var(--s16); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text); box-shadow: var(--shadow); font-size: 13px; }
+  #help-popover .panel-header { gap: var(--s8); margin-bottom: var(--s8); }
+  #help-title { margin: var(--s0); font-size: 14px; }
+  #help-copy { margin: var(--s0); white-space: pre-line; overflow-wrap: anywhere; }
+  @container (max-width: 180px) {
+    .timer-copy { inset: var(--s8); }
+    #timer-label, #timer-unit { margin: var(--s0); }
+    #timer-note { font-size: 10px; }
+  }
+  @media (min-width: 700px) and (max-width: 1099px) {
+    #app-header, main { max-width: 900px; }
+    .focus { padding-inline: var(--s32); }
+    .day-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .next, .timeline-section { grid-column: 1 / -1; }
+    #timeline-scroll { max-height: 700px; }
+  }
+  @media (min-width: 1100px) {
+    #app-header, main { max-width: 1520px; }
+    main { padding-bottom: var(--s0); }
+    #app { grid-template-columns: minmax(400px, 5fr) minmax(0, 7fr); align-items: start; }
+    .day-column { max-height: calc(100vh - var(--header-height)); max-height: calc(100dvh - var(--header-height)); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-bottom: var(--s25); }
+    #timeline-scroll { max-height: min(60dvh, 750px); }
+  }
+  @media (max-width: 699px) {
+    #app, .focus-column, .day-column { gap: var(--s16); }
+    .timeline-section { padding: var(--s16) var(--s8); border-radius: 20px; }
+    .timeline-section > .section-note, .timeline-section > .section-header, #all-day, #plan-status { margin-inline: var(--s8); }
+    .timeline-head { grid-template-columns: var(--s32) repeat(3, minmax(0, 1fr)); gap: var(--s8); }
+    .timeline-lanes { left: var(--s32); }
+    .hour-label { left: var(--s0); font-size: 10px; }
+    .timeline-block { padding: var(--s8); font-size: 12px; }
+    .block-time { font-size: 10px; }
+    #timeline-scroll { max-height: 560px; }
+    input { font-size: 16px; }
+  }
+  @media (max-width: 699px) {
+    #app-header { padding: var(--s8) var(--s16); }
+    #account { max-width: 144px; padding: var(--s8); font-size: 11px; }
+    #date { max-width: 176px; font-size: 11px; }
+    main { padding: var(--s0) var(--s16) var(--s50); }
+    .focus { padding: var(--s16); border-radius: 20px; }
+    .eyebrow { padding-inline: var(--s8); font-size: 11px; }
+    .next, .today-section { padding: var(--s24) var(--s16); border-radius: 20px; }
+    .next { grid-template-columns: 64px minmax(0, 1fr); gap: var(--s16); }
+    details { padding: var(--s0) var(--s16); border-radius: 20px; }
+    #signin { padding: var(--s50) var(--s16); }
+    .chip { padding-inline: var(--s8); }
+    li { flex-direction: column; gap: var(--s8); }
+    .ev-time, .cd { text-align: left; }
+  }
+  @media (max-height: 700px) {
+    .focus { gap: var(--s8); padding-block: var(--s8); }
+    .brand { margin-bottom: var(--s0); }
+    #date { margin-top: var(--s0); }
+    #focus-title { font-size: clamp(20px, 3.5vmin, 32px); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, .ring-progress { transition: none; } }
+</style>
+</head>
+<body>
+<header id="app-header">
+  <div><div class="brand">NOW</div><div id="clock">--:--:--</div><div id="date"></div></div>
+  <div class="header-tools">
+    <div id="account">Google Calendar</div>
+    <button id="open-settings" class="icon-button" type="button" aria-label="設定を開く" aria-haspopup="dialog" aria-controls="settings-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.6 2.4-2.1 1.2L4 6l-2 3.5 1.8 1.7v2.4L2 15.3l2 3.5 2.3-.6 2.1 1.2L9 22h4l.6-2.6 2.1-1.2 2.3.6 2-3.5-1.8-1.7v-2.4L20 9.5 18 6l-2.3.6-2.1-1.2L13 3Z" transform="translate(1 -1)"/><circle cx="12" cy="11.5" r="3"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <div id="signin">
+    <h1>ひとつずつ、今ここから。</h1>
+    <button id="login" disabled>Googleでサインイン</button>
+    <button class="help-button" type="button" data-help="signin" aria-label="Google連携について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button>
+    <p id="login-err" role="alert"></p>
+  </div>
+  <div id="app" hidden>
+    <div class="focus-column">
+    <section class="focus" id="focus" aria-labelledby="focus-title">
+      <div class="focus-heading">
+        <div class="focus-toolbar">
+          <div class="section-title"><p class="eyebrow" id="focus-label">今やること</p><button class="help-button" type="button" data-help="focus" aria-label="集中ビューについて" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div>
+          <div class="pip-tools">
+            <button id="pip-button" class="chip" type="button" aria-pressed="false" disabled>PiP</button>
+            <button class="help-button" type="button" data-help="pip" aria-label="PiPについて" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button>
+          </div>
+        </div>
+        <h1 id="focus-title">予定を読み込んでいます</h1>
+        <p id="focus-meta"></p>
+        <p id="selection-note" role="status" hidden></p>
+        <div id="selection-actions" hidden>
+          <button id="clear-selection" class="chip" type="button">今の予定に戻す</button>
+        </div>
+      </div>
+      <div class="focus-time">
+      <div class="timer">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <circle class="ring-track" cx="160" cy="160" r="150" />
+          <circle class="ring-progress" id="ring" cx="160" cy="160" r="150" stroke-dasharray="942.4778" stroke-dashoffset="942.4778" />
+        </svg>
+        <div class="timer-copy" role="timer" aria-live="off" aria-label="時間">
+          <span id="timer-label">終了まで あと</span>
+          <span id="timer-value">--:--</span>
+          <span id="timer-unit">分 : 秒</span>
+          <span id="timer-note"></span>
+        </div>
+      </div>
+      </div>
+      <div class="focus-controls">
+      <div id="goal" role="timer" aria-live="off" hidden>
+        <div><span id="goal-time"></span><span id="goal-remaining"></span></div>
+        <button id="extend-goal" class="chip" type="button">+10分</button>
+      </div>
+      <form id="record-form">
+        <button id="choose-manual" class="chip" type="button">手入力タスク</button>
+        <div id="manual-field" hidden>
+          <label for="task-name">今から取り組むこと</label>
+          <input id="task-name" type="text" maxlength="200" placeholder="タスク名を入力" autocomplete="off">
+          <fieldset class="chip-field">
+            <legend class="field-label">所要時間<button class="help-button" type="button" data-help="duration" aria-label="所要時間について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></legend>
+            <div id="duration-chips" class="chips">
+              <button class="chip" type="button" data-minutes="25" aria-pressed="false">25分</button>
+              <button class="chip" type="button" data-minutes="50" aria-pressed="false">50分</button>
+              <button class="chip" type="button" data-minutes="90" aria-pressed="false">90分</button>
+            </div>
+          </fieldset>
+        </div>
+        <div class="operation-row">
+          <button id="choose-start" class="chip" type="button" aria-controls="start-field" aria-expanded="false">開始 · 今</button>
+          <button id="edit-start" class="chip" type="button" aria-controls="start-field" aria-expanded="false" hidden>開始時刻を直す</button>
+          <button class="help-button" type="button" data-help="start" aria-label="開始時刻について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button>
+        </div>
+        <fieldset id="start-field" class="chip-field" hidden>
+          <legend id="start-legend">開始時刻</legend>
+          <div class="start-options">
+            <div id="start-chips" class="chips">
+              <button class="chip" type="button" data-offset="0" aria-pressed="true">今</button>
+              <button class="chip" type="button" data-offset="5" aria-pressed="false">5分前</button>
+              <button class="chip" type="button" data-offset="10" aria-pressed="false">10分前</button>
+              <button class="chip" type="button" data-offset="15" aria-pressed="false">15分前</button>
+            </div>
+            <div class="time-row">
+              <label for="start-time">時刻を指定</label>
+              <input id="start-time" type="time" step="60" aria-describedby="start-preview">
+              <span id="start-preview"></span>
+            </div>
+            <div id="start-edit-actions" class="edit-actions" hidden>
+              <button id="save-start" type="button">変更を保存</button>
+              <button id="cancel-start" class="chip" type="button">キャンセル</button>
+            </div>
+          </div>
+        </fieldset>
+        <div id="retro-field" class="chip-field" hidden>
+          <div class="field-label"><label for="retro-end">終了日時</label><button class="help-button" type="button" data-help="retro" aria-label="後追い記録について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div>
+          <input id="retro-end" type="datetime-local" step="60" style="width:100%">
+        </div>
+        <fieldset id="destination-field" class="chip-field" hidden>
+          <legend id="destination-legend">記録先</legend>
+          <div id="destination-chips" class="chips"></div>
+        </fieldset>
+        <button id="record-button" type="submit" disabled>着手</button>
+        <div id="discard-actions" hidden>
+          <button id="discard-record" class="chip" type="button" aria-describedby="discard-help" aria-live="polite">中止</button>
+          <p id="discard-help" class="field-note" hidden>もう一度押すと、この記録を削除します（4秒以内）。</p>
+        </div>
+      </form>
+      <p id="destination"></p>
+      <p id="pip-note" class="field-note" role="status" hidden></p>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    </div>
+    <div class="day-column" tabindex="0" role="region" aria-label="今日の予定と実績">
+    <section class="next" aria-labelledby="next-heading">
+      <h2 id="next-heading">次の予定</h2>
+      <div><div id="next-title">—</div><div id="next-meta"></div></div>
+    </section>
+    <section class="timeline-section" aria-labelledby="timeline-heading">
+      <div class="section-header"><div class="section-title"><h2 id="timeline-heading">今日の時間</h2><button class="help-button" type="button" data-help="timeline" aria-label="今日の時間について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div><button id="jump-now" class="chip" type="button">現在へ</button></div>
+      <p id="plan-status" role="status" hidden></p>
+      <div id="all-day" aria-label="終日の予定" hidden></div>
+      <p id="timeline-empty" hidden></p>
+      <div id="timeline-scroll" tabindex="0" role="region" aria-label="今日のタイムライン。上下にスクロールできます">
+        <div id="timeline-head" class="timeline-head" aria-hidden="true"><span>時刻</span><span>固定予定</span><span class="plan-heading">計画</span><span class="actual-heading">実績</span></div>
+        <div id="timeline"></div>
+      </div>
+    </section>
+    <section class="today-section" aria-labelledby="today-heading">
+      <div class="section-header"><div class="section-title"><h2 id="today-heading">今日</h2><button class="help-button" type="button" data-help="today" aria-label="計画と実績の対応について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div></div>
+      <ul id="today"></ul>
+    </section>
+    <details id="more">
+      <summary>締切カウントダウン</summary>
+      <div class="detail-body">
+        <ul id="deadlines"></ul>
+      </div>
+    </details>
+    </div>
+  </div>
+</main>
+<dialog id="settings-panel" aria-labelledby="settings-title">
+  <div class="panel-header"><h2 id="settings-title">設定</h2><button id="close-settings" class="icon-button" type="button" aria-label="設定を閉じる" autofocus>×</button></div>
+  <label class="theme-control" for="theme-mode">テーマ
+    <select id="theme-mode"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select>
+  </label>
+</dialog>
+<div id="help-popover" role="dialog" aria-labelledby="help-title" aria-describedby="help-copy" hidden>
+  <div class="panel-header"><h2 id="help-title"></h2><button id="close-help" class="icon-button" type="button" aria-label="説明を閉じる">×</button></div>
+  <p id="help-copy"></p>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CLIENT_ID = "895547311605-7r13sp5mocs4pa9t2hjsigvn89k9hu6s.apps.googleusercontent.com";
+// calendar.eventsで予定を読み書きし、既存の名前による検索には一覧の読み取り権限を使う。
+const SCOPE = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
+const PLAN_CALS = ["03 Time Blocking"];
+const DEADLINE_CALS = ["00 Events", "05 College Tests"];
+const ALL_CALS = ["00 Events", "02 Transit", "03 Time Blocking", "04 Classes", "05 College Tests"];
+const RECORD_CALS = ["21 Study_time", "22 Sleep_Duration", "23 Physical_Activity", "24 Habits", "26 other_activity"];
+const DEFAULT_RECORD_CAL = "26 other_activity";
+const STORAGE_KEY = "now-dashboard.active-record.v1";
+const DESTINATION_KEY = "now-dashboard.record-calendar.v1";
+const $ = id => document.getElementById(id);
+let tokenClient = null, accessToken = null;
+let eventsCache = [], eventsLoaded = false, loading = false, busy = false;
+let destination = null, recordCalendars = [], recordsCache = [], refreshTimer = null, tokenTimer = null;
+let selectedCalendar = DEFAULT_RECORD_CAL, manualMinutes = null;
+let recordsRevision = 0;
+let activeRecord = null, storageBroken = false, feedbackTimer = null;
+let startChoice = { offset: 0, at: null }, editingStart = false, startEditorId = null;
+let choosingStart = false;
+let discardConfirmation = null, discardTimer = null;
+let selectedPlan = null, manualMode = false, selectionDay = "", retrospectiveEnd = null;
+let timelineRange = null, timelineDay = "", timelineKey = "";
+const THEME_KEY = "now-dashboard.theme.v1";
+const themeMedia = matchMedia("(prefers-color-scheme: dark)");
+let themeMode = "auto";
+let pipWindow = null, pipNodes = null, pipTimer = null, pipOpening = false;
+let pipVideo = null, pipCanvas = null, pipStream = null, pipSnapshot = null;
+
+// ヘッダーの実寸に追従し、文字サイズやブラウザUIが変わっても最初の画面を満たす。
+if (typeof ResizeObserver === "function") {
+  const headerObserver = new ResizeObserver(entries => {
+    document.documentElement.style.setProperty("--header-height", entries[0].target.getBoundingClientRect().height + "px");
+  });
+  headerObserver.observe($("app-header"));
+}
+
+const HELP = {
+  signin: ["Google連携", "Google Calendarから予定を読み込み、着手・終了した時間を記録します。保存先は着手前にも記録中にも選べます。"],
+  focus: ["集中ビュー", "着手前は予定終了までの残り時間、着手後は開始からの経過時間を表示します。リングは開始から目標終了までの進み具合です。目標を過ぎると超過時間を表示します。"],
+  pip: ["PiP", "今やることを小さな最前面ウィンドウに表示します。映像PiPは表示専用です。操作は本体で行ってください。"],
+  duration: ["所要時間", "目標を設定したいときに選びます。選択済みの時間をもう一度押すと解除します。記録中は「+10分」で目標終了を延ばせます。"],
+  start: ["開始時刻", "「今」や数分前を選ぶか、時刻を入力できます。入力時刻が現在より先の場合は、前日の開始として扱います。日付を確認してください。記録中も開始時刻を修正できます。"],
+  retro: ["後追い記録", "過去の計画は、計画の開始・終了時刻を初期値にします。実際の時刻に直し、着手 → 終了でその区間を保存します。今から取り組む場合は、開始時刻の「今」を選んでください。"],
+  timeline: ["今日の時間", "固定予定・計画・実績を同じ時間軸で比較します。計画を押すと着手対象に選べます。破線の計画は終了済み・未着手です。過去の計画は後追い記録、未来の計画は先行着手ができます。"],
+  today: ["計画と実績", "元の計画IDに紐づく実績を表示します。計画情報のない古い記録は、時刻の重なりから推定し「時間重複」と表示します。"]
+};
+let helpButton = null;
+function closeHelp(restoreFocus = false) {
+  $("help-popover").hidden = true;
+  if (helpButton) {
+    helpButton.setAttribute("aria-expanded", "false");
+    if (restoreFocus) helpButton.focus({ preventScroll: true });
+    helpButton = null;
+  }
+}
+function openHelp(button) {
+  if (helpButton === button) { closeHelp(true); return; }
+  closeHelp();
+  const [title, copy] = HELP[button.dataset.help];
+  $("help-title").textContent = title;
+  $("help-copy").textContent = copy + (button.dataset.help === "pip" ? String.fromCharCode(10) + $("pip-note").textContent : "");
+  const panel = $("help-popover");
+  helpButton = button; button.setAttribute("aria-expanded", "true"); panel.hidden = false;
+  const viewport = window.visualViewport;
+  const left = viewport ? viewport.offsetLeft : 0, top = viewport ? viewport.offsetTop : 0;
+  const width = viewport ? viewport.width : innerWidth, height = viewport ? viewport.height : innerHeight;
+  panel.style.maxHeight = Math.max(0, height - 32) + "px";
+  const anchor = button.getBoundingClientRect(), box = panel.getBoundingClientRect();
+  panel.style.left = Math.max(left + 16, Math.min(anchor.left, left + width - box.width - 16)) + "px";
+  panel.style.top = Math.max(top + 16, Math.min(anchor.bottom + 8, top + height - box.height - 16)) + "px";
+  $("close-help").focus({ preventScroll: true });
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-help]");
+  if (button) openHelp(button);
+});
+document.addEventListener("pointerdown", event => {
+  if (helpButton && !$("help-popover").contains(event.target) && !event.target.closest("[data-help]")) closeHelp();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && helpButton) { event.preventDefault(); closeHelp(true); }
+});
+document.addEventListener("focusin", event => {
+  if (helpButton && !$("help-popover").contains(event.target) && event.target !== helpButton) closeHelp();
+});
+document.addEventListener("scroll", event => { if (helpButton && !$("help-popover").contains(event.target)) closeHelp(); }, true);
+window.addEventListener("resize", () => closeHelp());
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => closeHelp());
+$("close-help").addEventListener("click", () => closeHelp(true));
+$("open-settings").addEventListener("click", () => {
+  closeHelp(); $("settings-panel").showModal(); $("open-settings").setAttribute("aria-expanded", "true");
+});
+$("close-settings").addEventListener("click", () => $("settings-panel").close());
+$("settings-panel").addEventListener("close", () => {
+  $("open-settings").setAttribute("aria-expanded", "false"); $("open-settings").focus({ preventScroll: true });
+});
+$("settings-panel").addEventListener("click", event => {
+  if (event.target !== $("settings-panel")) return;
+  const box = event.target.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) event.target.close();
+});
+
+function restoreTheme() {
+  try { const saved = localStorage.getItem(THEME_KEY); themeMode = ["light", "dark", "auto"].includes(saved) ? saved : "auto"; }
+  catch { themeMode = "auto"; }
+  applyTheme();
+}
+function applyTheme() {
+  const theme = themeMode === "auto" ? (themeMedia.matches ? "dark" : "light") : themeMode;
+  document.documentElement.dataset.theme = theme;
+  $("theme-mode").value = themeMode;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  updatePiP();
+}
+$("theme-mode").addEventListener("change", () => {
+  themeMode = $("theme-mode").value;
+  applyTheme();
+  try { localStorage.setItem(THEME_KEY, themeMode); }
+  catch { feedback("テーマの選択を保存できません。この画面には反映しています。", true); }
+});
+themeMedia.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); });
+
+function documentPiPSupported() {
+  return !!window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === "function";
+}
+function videoPiPSupported() {
+  return !!document.pictureInPictureEnabled && typeof HTMLVideoElement.prototype.requestPictureInPicture === "function" &&
+    typeof HTMLCanvasElement.prototype.captureStream === "function";
+}
+function updatePiPButton(message) {
+  const opened = !!pipWindow || !!(pipVideo && document.pictureInPictureElement === pipVideo);
+  const supported = documentPiPSupported() || videoPiPSupported();
+  $("pip-button").disabled = pipOpening || !supported;
+  $("pip-button").textContent = pipOpening ? "PiPを開いています…" : opened ? "PiPを閉じる" : "PiP";
+  $("pip-button").setAttribute("aria-pressed", String(opened));
+  $("pip-note").hidden = !message;
+  $("pip-note").textContent = message !== undefined ? message : !supported ? "この環境ではPiPを利用できません。" :
+    pipVideo ? "表示専用です。操作は本体で行えます。" : "今やることを最前面に表示します。";
+}
+function updatePiP() {
+  if (!pipSnapshot) return;
+  const s = pipSnapshot;
+  if (pipWindow && !pipWindow.closed && pipNodes) {
+    pipWindow.document.documentElement.dataset.theme = document.documentElement.dataset.theme;
+    pipNodes.card.classList.toggle("overtime", s.overtime);
+    for (const key of ["status", "title", "label", "timer", "unit", "goal", "remaining"]) {
+      pipNodes[key].textContent = s[key];
+      pipNodes[key].title = s[key];
+    }
+    // 本体のボタンを移動せず、ラベルと操作可否を同期する。
+    for (const [key, id] of [["record", "record-button"], ["discard", "discard-record"]]) {
+      pipNodes[key].textContent = $(id).textContent;
+      pipNodes[key].title = $(id).textContent;
+      pipNodes[key].disabled = $(id).disabled;
+    }
+    pipNodes.discard.hidden = $("discard-actions").hidden;
+    pipNodes.discard.dataset.confirm = $("discard-record").dataset.confirm;
+    pipNodes.help.hidden = $("discard-help").hidden;
+    pipNodes.help.textContent = $("discard-help").textContent;
+    pipNodes.feedback.textContent = $("feedback").textContent;
+    pipNodes.feedback.title = $("feedback").textContent;
+    pipNodes.feedback.dataset.kind = $("feedback").dataset.kind;
+  }
+  if (pipCanvas) drawPiP();
+}
+function drawPiP() {
+  const ctx = pipCanvas.getContext("2d");
+  if (!ctx || !pipSnapshot) return;
+  const s = pipSnapshot, css = getComputedStyle(document.documentElement);
+  const color = name => css.getPropertyValue(name).trim();
+  const font = size => size + 'px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  ctx.fillStyle = color("--bg"); ctx.fillRect(0, 0, 640, 360);
+  ctx.fillStyle = color(s.overtime ? "--warning" : "--accent"); ctx.fillRect(0, 0, 640, 8);
+  const fitted = (value, width) => {
+    const chars = Array.from(value);
+    if (ctx.measureText(value).width <= width) return value;
+    let low = 0, high = chars.length;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (ctx.measureText(chars.slice(0, mid).join("") + "…").width <= width) low = mid;
+      else high = mid - 1;
+    }
+    return ctx.measureText("…").width <= width ? chars.slice(0, low).join("") + "…" : "";
+  };
+  ctx.font = font(20); ctx.fillText(fitted(s.status, 592), 24, 48);
+  ctx.fillStyle = color("--text"); ctx.font = font(32); ctx.fillText(fitted(s.title, 592), 24, 104);
+  ctx.fillStyle = color("--muted"); ctx.font = font(20); ctx.fillText(fitted(s.label, 592), 24, 152);
+  ctx.fillStyle = color("--text"); ctx.font = font(64); ctx.fillText(fitted(s.timer, 592), 24, 224);
+  ctx.fillStyle = color("--muted"); ctx.font = font(20); ctx.fillText(fitted(s.goal, 592), 24, 272);
+  ctx.fillStyle = color(s.overtime ? "--warning" : "--accent"); ctx.fillText(fitted(s.remaining, 592), 24, 312);
+  ctx.fillStyle = color("--muted"); ctx.font = font(16); ctx.fillText(fitted("表示専用 · 操作は本体で", 592), 24, 344);
+}
+async function openDocumentPiP() {
+  const win = await window.documentPictureInPicture.requestWindow({ width: 360, height: 440 });
+  pipWindow = win;
+  win.addEventListener("pagehide", () => {
+    win.clearInterval(pipTimer);
+    if (pipWindow === win) { pipWindow = null; pipNodes = null; pipTimer = null; updatePiPButton(); tick(); }
+  }, { once: true });
+  const doc = win.document;
+  doc.documentElement.lang = "ja"; doc.title = "今やること · Now Dashboard";
+  doc.documentElement.className = "pip-root";
+  const style = doc.createElement("style"); style.textContent = $("dashboard-styles").textContent; doc.head.append(style);
+  doc.body.className = "pip-body";
+  const make = (tag, name) => { const node = doc.createElement(tag); node.className = "pip-" + name; return node; };
+  const card = make("section", "card"), status = make("p", "status"), title = make("h1", "title");
+  const heading = make("div", "heading"), time = make("div", "time"), details = make("div", "details"), controls = make("div", "controls");
+  const label = make("p", "label"), timer = make("p", "timer"), unit = make("p", "unit");
+  timer.setAttribute("role", "timer"); timer.setAttribute("aria-live", "off");
+  const goal = make("p", "goal"), remaining = make("p", "remaining"), actions = make("div", "actions");
+  const record = make("button", "record"), discard = make("button", "discard");
+  record.type = "button"; discard.type = "button"; discard.classList.add("chip");
+  record.addEventListener("click", () => {
+    render();
+    if (!$("record-button").disabled) $("record-form").requestSubmit($("record-button"));
+  });
+  discard.addEventListener("click", () => { render(); if (!$("discard-actions").hidden) $("discard-record").click(); });
+  const help = make("p", "help"), message = make("p", "feedback");
+  help.id = "pip-discard-help"; discard.setAttribute("aria-describedby", help.id);
+  message.setAttribute("role", "status"); message.setAttribute("aria-live", "polite");
+  heading.append(status, title); time.append(label, timer, unit); details.append(goal, remaining);
+  actions.append(record, discard); controls.append(actions, help, message); card.append(heading, time, details, controls);
+  doc.body.append(card);
+  pipNodes = { card, status, title, label, timer, unit, goal, remaining, record, discard, help, feedback: message };
+  tick();
+  // 前面のPiPウィンドウで更新し、元タブが背景にあるときのタイマー抑制を避ける。
+  pipTimer = win.setInterval(tick, 1000);
+}
+function cleanupVideoPiP() {
+  const video = pipVideo, stream = pipStream;
+  pipVideo = null; pipCanvas = null; pipStream = null;
+  if (video) { video.pause(); video.srcObject = null; video.remove(); }
+  if (stream) stream.getTracks().forEach(track => track.stop());
+  updatePiPButton();
+}
+async function openVideoPiP() {
+  pipCanvas = document.createElement("canvas"); pipCanvas.width = 640; pipCanvas.height = 360;
+  if (!pipCanvas.getContext("2d")) throw new Error("描画機能を利用できません。");
+  const video = document.createElement("video"); pipVideo = video;
+  video.muted = true; video.playsInline = true; video.className = "pip-source-video";
+  video.setAttribute("aria-hidden", "true"); video.tabIndex = -1; document.body.append(video);
+  pipStream = pipCanvas.captureStream(1); video.srcObject = pipStream;
+  // ストリームの最初のフレームが届くまで待ってからPiPを要求する。
+  await new Promise((resolve, reject) => {
+    const finish = error => {
+      clearTimeout(timeout); video.removeEventListener("loadeddata", ready); video.removeEventListener("error", failed);
+      error ? reject(error) : resolve();
+    };
+    const ready = () => finish();
+    const failed = () => finish(new Error("映像を準備できませんでした。"));
+    const timeout = setTimeout(() => finish(new Error("映像の準備がタイムアウトしました。")), 3000);
+    video.addEventListener("loadeddata", ready, { once: true }); video.addEventListener("error", failed, { once: true });
+    drawPiP();
+  });
+  await video.play();
+  video.addEventListener("leavepictureinpicture", cleanupVideoPiP, { once: true });
+  await video.requestPictureInPicture();
+}
+$("pip-button").addEventListener("click", async () => {
+  if (pipOpening) return;
+  pipOpening = true; updatePiPButton();
+  try {
+    if (pipWindow) { pipWindow.close(); return; }
+    if (pipVideo && document.pictureInPictureElement === pipVideo) { await document.exitPictureInPicture(); cleanupVideoPiP(); return; }
+    if (documentPiPSupported()) await openDocumentPiP();
+    else if (videoPiPSupported()) await openVideoPiP();
+  } catch {
+    if (pipWindow) pipWindow.close();
+    cleanupVideoPiP();
+    $("pip-note").textContent = "PiPを開けませんでした。ブラウザの設定を確認して再試行してください。";
+  } finally {
+    pipOpening = false;
+    const message = $("pip-note").textContent;
+    updatePiPButton(message.startsWith("PiPを開けません") ? message : undefined);
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (pipWindow) pipWindow.close();
+  cleanupVideoPiP();
+});
+
+function resetDiscardConfirmation() {
+  clearTimeout(discardTimer);
+  discardTimer = null; discardConfirmation = null;
+}
+
+function feedback(message, error = false, persistent = false) {
+  clearTimeout(feedbackTimer);
+  $("feedback").textContent = message;
+  $("feedback").dataset.kind = error ? "error" : "success";
+  updatePiP();
+  if (!error && !persistent) feedbackTimer = setTimeout(() => { $("feedback").textContent = ""; updatePiP(); }, 5000);
+}
+function readRecord() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  const record = JSON.parse(raw);
+  if (!record || typeof record.eventId !== "string" || !record.eventId ||
+      typeof record.calendarId !== "string" || !record.calendarId ||
+      typeof record.title !== "string" || !Number.isFinite(Date.parse(record.start)) ||
+      !["pending", "recording"].includes(record.state) ||
+      (record.stopAt && (!Number.isFinite(Date.parse(record.stopAt)) || Date.parse(record.stopAt) <= Date.parse(record.start))) ||
+      (record.goalEnd != null && !Number.isFinite(Date.parse(record.goalEnd)))) {
+    throw new Error("invalid record");
+  }
+  if (record.retroEnd != null && (!Number.isFinite(Date.parse(record.retroEnd)) || Date.parse(record.retroEnd) <= Date.parse(record.start))) {
+    throw new Error("invalid retrospective interval");
+  }
+  if ((record.pendingStart && (!Number.isFinite(Date.parse(record.pendingStart.start)) ||
+      (record.pendingStart.goalEnd != null && !Number.isFinite(Date.parse(record.pendingStart.goalEnd))))) ||
+      [record.saveTo, record.finishDestination].some(cal => cal &&
+        (typeof cal.id !== "string" || !cal.id || typeof cal.name !== "string"))) {
+    throw new Error("invalid record update");
+  }
+  // 旧バージョンの記録も、計画終了を目標として復元できる。
+  if (record.goalEnd === undefined) record.goalEnd = record.sourceEnd || null;
+  return record;
+}
+function restoreRecord() {
+  try { activeRecord = readRecord(); storageBroken = false; }
+  catch { storageBroken = true; feedback("保存済みの記録を確認できません。このブラウザの保存設定を確認してください。", true); }
+}
+function saveRecord(record) {
+  // APIへの書き込みより先に保存し、失敗時に未追跡の記録を作らない。
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+  activeRecord = record;
+}
+function fmtTime(d) { return d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false }); }
+function timeInputValue(date) {
+  return String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
+}
+function chosenStart(now = new Date()) {
+  const start = startChoice.at != null ? new Date(startChoice.at) :
+    startChoice.offset != null ? new Date(+now - startChoice.offset * 60000) : null;
+  if (!start || !Number.isFinite(+start) || start > now) throw new Error("開始時刻を確認してください。");
+  return start;
+}
+function startDayTime(date) {
+  return date.toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }) + " " + fmtTime(date);
+}
+function recordDestination(record) {
+  return record.finishDestination || record.saveTo || { id: record.calendarId, name: record.calendarName, fallback: record.fallback };
+}
+function fmtCountdown(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  if (d) return d + "日 " + h + "時間 " + m + "分";
+  if (h) return h + "時間 " + m + "分 " + sec + "秒";
+  return (m ? m + "分 " : "") + sec + "秒";
+}
+function fmtTimer(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  const pad = n => String(n).padStart(2, "0");
+  if (h >= 24) return { value: Math.floor(h / 24) + "日 " + h % 24 + "h", unit: "日・時間" };
+  return { value: (h ? h + ":" + pad(m) : String(m)) + ":" + pad(sec), unit: h ? "時 : 分 : 秒" : "分 : 秒" };
+}
+function fmtDay(d) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const that = new Date(d); that.setHours(0, 0, 0, 0);
+  const diff = Math.round((that - today) / 86400000);
+  if (diff === 0) return "今日";
+  if (diff === 1) return "明日";
+  return (d.getMonth() + 1) + "/" + d.getDate() + "(" + "日月火水木金土"[d.getDay()] + ")";
+}
+function eventMeta(event) {
+  return fmtDay(event.start) + " " + (event.allDay ? "終日" : fmtTime(event.start) + "〜" + fmtTime(event.end)) + " · " + event.cal;
+}
+function selectEvents(now) {
+  const ongoing = eventsCache.filter(e => !e.allDay && e.start <= now && now < e.end);
+  const current = ongoing.find(e => PLAN_CALS.includes(e.cal)) || ongoing.find(e => !e.allDay) || ongoing[0];
+  const recordSource = activeRecord && (activeRecord.source || sourceFromEvent({ description: activeRecord.description }));
+  const next = eventsCache.find(e => !e.allDay && e.start > now && !(recordSource && matchesPlan({ source: recordSource }, e)));
+  if (selectionDay && selectionDay !== now.toDateString() && !activeRecord) {
+    selectedPlan = null; manualMode = false; retrospectiveEnd = null; selectionDay = ""; startChoice = { offset: 0, at: null };
+  }
+  if (selectedPlan) {
+    const updated = eventsCache.find(e => e.id === selectedPlan.id && e.calendarId === selectedPlan.calendarId) || null;
+    if (!updated && !activeRecord) {
+      retrospectiveEnd = null; startChoice = { offset: 0, at: null };
+      feedback("選択した計画が見つからないため、現在の予定に戻しました。");
+    }
+    selectedPlan = updated;
+  }
+  return { current, next, target: manualMode ? null : selectedPlan || current || next };
+}
+function selectPlan(plan) {
+  if (busy || activeRecord || storageBroken) return;
+  selectedPlan = plan; manualMode = false; selectionDay = new Date().toDateString();
+  // 過去のブロックは計画開始からの後追い記録。現在・未来は「今」から先行着手する。
+  startChoice = plan.end <= new Date() ? { offset: null, at: +plan.start } : { offset: 0, at: null };
+  retrospectiveEnd = plan.end <= new Date() ? plan.end.toISOString() : null;
+  render();
+  $("app-header").scrollIntoView({ block: "start", behavior: "auto" });
+  $("focus").scrollTop = 0;
+  $("record-button").focus({ preventScroll: true });
+}
+function sourceFromEvent(event) {
+  const props = event.extendedProperties && event.extendedProperties.private;
+  if (props && props.nowUnplanned === "1") return { unplanned: true };
+  if (props && props.nowSourceCalendar && props.nowSourceEvent) return {
+    calendarId: props.nowSourceCalendar, eventId: props.nowSourceEvent,
+    start: props.nowSourceStart, end: props.nowSourceEnd
+  };
+  // 旧版の記録も説明内の計画時刻から対応づける。
+  const text = typeof event.description === "string" ? event.description : "";
+  const start = text.match(/予定開始: ([0-9TZ:.+-]+)/), end = text.match(/予定終了: ([0-9TZ:.+-]+)/);
+  const cal = ALL_CALS.find(name => text.startsWith("対応する予定のカレンダー: " + name));
+  return start && end && cal ? { calendarName: cal, start: start[1], end: end[1] } : null;
+}
+function matchesPlan(actual, plan) {
+  if (actual.source) {
+    if (actual.source.unplanned) return false;
+    if (actual.source.eventId) return actual.source.eventId === plan.id && actual.source.calendarId === plan.calendarId;
+    return actual.source.calendarName === plan.cal && Date.parse(actual.source.start) === +plan.start && Date.parse(actual.source.end) === +plan.end;
+  }
+  return actual.start < plan.end && plan.start < actual.end;
+}
+function sourceProperties(record) {
+  return record.source && record.source.eventId ? { private: {
+    nowSourceCalendar: record.source.calendarId, nowSourceEvent: record.source.eventId,
+    nowSourceStart: record.sourceStart, nowSourceEnd: record.sourceEnd
+  } } : record.source && record.source.unplanned ? { private: { nowUnplanned: "1" } } : undefined;
+}
+function showAuthError(message) {
+  $("signin").hidden = false;
+  $("login").textContent = "Googleに再接続";
+  $("login-err").textContent = message;
+  $("account").textContent = "再接続が必要です";
+}
+async function api(path, options = {}) {
+  if (!accessToken) throw new Error("Googleに再接続してください。");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch("https://www.googleapis.com/calendar/v3/" + path, {
+      ...options, signal: controller.signal,
+      headers: { Authorization: "Bearer " + accessToken, ...(options.body ? { "Content-Type": "application/json" } : {}) }
+    });
+    if (!res.ok) {
+      if (res.status === 401) { accessToken = null; showAuthError("接続の有効期限が切れました。再接続後に続けられます。"); }
+      const err = new Error(res.status === 403 ? "カレンダーへのアクセス権限を確認してください。" : "Calendar API エラー（" + res.status + "）");
+      err.status = res.status;
+      throw err;
+    }
+    return res.status === 204 ? null : await res.json();
+  } finally { clearTimeout(timeout); }
+}
+async function listAll(path) {
+  const items = [];
+  let page = "";
+  do {
+    const data = await api(path + (page ? "&pageToken=" + encodeURIComponent(page) : ""));
+    items.push(...(data.items || []));
+    page = data.nextPageToken || "";
+  } while (page);
+  return items;
+}
+function chooseDestination(primary = null) {
+  destination = recordCalendars.find(c => c.name === selectedCalendar) ||
+    recordCalendars.find(c => c.name === DEFAULT_RECORD_CAL) || recordCalendars[0] || primary;
+}
+function restoreDestination() {
+  try {
+    const saved = localStorage.getItem(DESTINATION_KEY);
+    selectedCalendar = RECORD_CALS.includes(saved) ? saved : DEFAULT_RECORD_CAL;
+  } catch { selectedCalendar = DEFAULT_RECORD_CAL; }
+}
+async function calendarEvents(cal, from, to, dashboardOnly = false) {
+  const path = "calendars/" + encodeURIComponent(cal.id) + "/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=" +
+    encodeURIComponent(from.toISOString()) + "&timeMax=" + encodeURIComponent(to.toISOString());
+  const items = await listAll(path);
+  return items.filter(ev => ev.status !== "cancelled" && ev.start && ev.end &&
+    (!dashboardOnly || (typeof ev.description === "string" &&
+      (ev.description.startsWith("対応する予定のカレンダー: ") || ev.description === "Now Dashboard で着手した自由なタスク")))).map(ev => {
+    const allDay = !!ev.start.date;
+    return { id: ev.id, calendarId: cal.id, title: ev.summary || "(無題)", cal: cal.summary, allDay, source: sourceFromEvent(ev),
+      start: new Date(allDay ? ev.start.date + "T00:00:00" : ev.start.dateTime),
+      end: new Date(allDay ? ev.end.date + "T00:00:00" : ev.end.dateTime) };
+  }).filter(ev => Number.isFinite(+ev.start) && ev.end > ev.start);
+}
+async function loadEvents() {
+  if (loading || !accessToken) return;
+  loading = true;
+  const revision = recordsRevision;
+  try {
+    const calendars = await listAll("users/me/calendarList?maxResults=250");
+    const writable = c => c.accessRole === "owner" || c.accessRole === "writer";
+    const primary = calendars.find(c => c.primary && writable(c));
+    const now = new Date(), from = new Date(now);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(from); to.setDate(to.getDate() + 60);
+    const dayEnd = new Date(from); dayEnd.setDate(dayEnd.getDate() + 1);
+    const available = RECORD_CALS.map(name => calendars.find(c => c.summary === name && writable(c)))
+      .filter(Boolean).map(c => ({ id: c.id, name: c.summary, fallback: false }));
+    const readableRecords = calendars.filter(c => RECORD_CALS.includes(c.summary) && ["owner", "writer", "reader"].includes(c.accessRole));
+    // フォールバック先は、このアプリで作成した記録だけを実績として読む。
+    if (!available.length && primary && !readableRecords.some(c => c.id === primary.id)) readableRecords.push(primary);
+    const [batches, actualBatches] = await Promise.all([
+      Promise.all(ALL_CALS.map(name => {
+        const cal = calendars.find(c => c.summary === name);
+        return cal ? calendarEvents(cal, from, to) : [];
+      })),
+      Promise.all(readableRecords.map(cal => calendarEvents(cal, from, dayEnd, !RECORD_CALS.includes(cal.summary))))
+    ]);
+    recordCalendars = available;
+    chooseDestination(primary ? { id: primary.id, name: primary.summary, fallback: true } : null);
+    // 終了・中止の直前から走っていた取得で、古い仮イベントを実績に戻さない。
+    if (revision === recordsRevision) {
+      eventsCache = batches.flat().sort((a, b) => a.start - b.start);
+      recordsCache = actualBatches.flat().sort((a, b) => a.start - b.start);
+    }
+    eventsLoaded = true;
+  } catch (err) {
+    feedback("予定を更新できませんでした。" + errorText(err) + " 60秒後に再試行します。", true);
+  } finally { loading = false; render(); }
+}
+function errorText(err) {
+  if (err.name === "AbortError" || err instanceof TypeError) return "通信を確認して再試行してください。";
+  return err.message || "もう一度お試しください。";
+}
+function updateList(id, events, now, deadlines = false) {
+  const nodes = events.map(event => {
+    const li = document.createElement("li"), info = document.createElement("span");
+    info.className = "ev-info";
+    const title = document.createElement("span"), cal = document.createElement("span"), time = document.createElement("span");
+    title.textContent = event.title;
+    cal.className = "ev-cal"; cal.textContent = event.cal;
+    info.append(title, cal);
+    time.className = deadlines ? "cd" : "ev-time";
+    if (deadlines) { time.dataset.start = +event.start; time.textContent = fmtCountdown(event.start - now); }
+    else time.textContent = event.allDay ? "終日" : fmtTime(event.start) + "〜" + fmtTime(event.end);
+    li.append(info, time);
+    return li;
+  });
+  if (!nodes.length) {
+    const li = document.createElement("li"); li.className = "empty";
+    li.textContent = deadlines ? "直近の締切はありません" : "今日の予定は終わりました";
+    nodes.push(li);
+  }
+  $(id).replaceChildren(...nodes);
+}
+function planState(plan, actuals, now) {
+  const matches = actuals.filter(actual => matchesPlan(actual, plan));
+  if (matches.some(actual => actual.recording)) return "記録中";
+  if (matches.length) return "実績あり";
+  return plan.end <= now ? "未着手・計画終了済み" : plan.start <= now ? "今の計画・未着手" : "これから";
+}
+function packLane(events, range) {
+  const items = events.map(event => {
+    const top = (Math.max(+event.start, range.dayStart) - range.dayStart) / 3600000 * 112 - range.from * 112;
+    const bottom = (Math.min(+event.end, range.dayEnd) - range.dayStart) / 3600000 * 112 - range.from * 112;
+    return { event, top, height: Math.max(48, bottom - top), column: 0, columns: 1 };
+  }).sort((a, b) => a.top - b.top || b.height - a.height);
+  let group = [], ends = [], groupEnd = -Infinity;
+  const finish = () => group.forEach(item => { item.columns = ends.length; });
+  items.forEach(item => {
+    if (item.top >= groupEnd) { finish(); group = []; ends = []; groupEnd = -Infinity; }
+    let column = ends.findIndex(end => end <= item.top);
+    if (column < 0) column = ends.length;
+    ends[column] = item.top + item.height;
+    item.column = column; group.push(item); groupEnd = Math.max(groupEnd, ends[column]);
+  });
+  finish();
+  return items;
+}
+function jumpNow() {
+  if (!timelineRange) return;
+  const top = (+new Date() - timelineRange.dayStart) / 3600000 * 112 - timelineRange.from * 112;
+  $("timeline-scroll").scrollTop = Math.max(0, top - $("timeline-scroll").clientHeight / 3);
+}
+function updateTimeline(dayEvents, plans, actuals, now, dayStart, dayEnd) {
+  const allDay = [...dayEvents, ...actuals].filter(event => event.allDay);
+  const timed = dayEvents.filter(event => !event.allDay);
+  const actualTimed = actuals.filter(event => !event.allDay);
+  const allTimed = [...timed, ...actualTimed];
+  const hour = date => (+date - +dayStart) / 3600000;
+  const from = allTimed.length ? Math.max(0, Math.floor(Math.min(hour(now), ...allTimed.map(e => hour(e.start))) - 1)) : Math.min(6, now.getHours());
+  const to = allTimed.length ? Math.min(24, Math.ceil(Math.max(hour(now), ...allTimed.map(e => hour(e.end))) + 1)) : 24;
+  timelineRange = { from, to, dayStart: +dayStart, dayEnd: +dayEnd };
+  const key = JSON.stringify([timelineRange, dayEvents, actuals.map(e => ({ ...e, end: e.recording ? Math.floor(+e.end / 60000) : +e.end })),
+    selectedPlan && [selectedPlan.calendarId, selectedPlan.id], !!activeRecord, busy, storageBroken, Math.floor(+now / 60000)]);
+  if (key !== timelineKey) {
+    timelineKey = key;
+    const wasFocused = document.activeElement && document.activeElement.dataset.planKey;
+    $("all-day").hidden = !allDay.length;
+    $("all-day").replaceChildren(...allDay.map(event => {
+      const item = document.createElement(PLAN_CALS.includes(event.cal) ? "button" : "span");
+      item.className = "all-day-item";
+      item.textContent = "終日 · " + event.title + " · " + event.cal;
+      if (item.tagName === "BUTTON") {
+        item.type = "button"; item.disabled = busy || !!activeRecord || storageBroken;
+        item.addEventListener("click", () => selectPlan(event));
+      }
+      return item;
+    }));
+    $("timeline-empty").hidden = !!dayEvents.length || !!actuals.length;
+    $("timeline-empty").textContent = eventsLoaded ? "今日の予定・実績はありません" : "予定と実績を読み込んでいます";
+    const content = document.createElement("div");
+    const past = document.createElement("div"); past.className = "timeline-past"; past.id = "timeline-past";
+    content.append(past);
+    for (let h = from; h <= to; h++) {
+      const line = document.createElement("div"), label = document.createElement("span");
+      line.className = "hour-line"; line.style.top = (h - from) * 112 + "px";
+      label.className = "hour-label"; label.textContent = String(h).padStart(2, "0") + ":00";
+      line.append(label); content.append(line);
+    }
+    const lanes = document.createElement("div"); lanes.className = "timeline-lanes";
+    const laneEvents = [timed.filter(event => !PLAN_CALS.includes(event.cal)), plans.filter(event => !event.allDay), actualTimed];
+    let largestColumns = 1;
+    laneEvents.forEach((events, laneIndex) => {
+      const lane = document.createElement("div"); lane.className = "timeline-lane";
+      lane.setAttribute("aria-label", ["固定予定", "計画", "実績"][laneIndex]);
+      packLane(events, timelineRange).forEach(item => {
+        largestColumns = Math.max(largestColumns, item.columns);
+        const event = item.event, isPlan = laneIndex === 1;
+        const block = document.createElement(isPlan ? "button" : "div");
+        const state = isPlan ? planState(event, actuals, now) : event.recording ? "記録中" : laneIndex === 0 ? event.cal : "実績";
+        block.className = "timeline-block " + ["fixed", "plan", "actual"][laneIndex] + (item.height < 80 ? " compact" : "") +
+          (event.end <= now && !event.recording ? " past" : event.start <= now && now < event.end || event.recording ? " current" : "") +
+          (state === "未着手・計画終了済み" ? " missed" : "");
+        block.style.top = item.top + "px"; block.style.height = item.height + "px";
+        block.style.left = item.column / item.columns * 100 + "%";
+        block.style.width = "calc(" + 100 / item.columns + "% - 2px)";
+        const time = document.createElement("span"), title = document.createElement("span"), status = document.createElement("span");
+        time.className = "block-time"; time.textContent = fmtTime(event.start) + "〜" + fmtTime(event.end);
+        title.className = "block-title"; title.textContent = event.title;
+        status.className = "block-status"; status.textContent = state;
+        const matched = laneIndex === 2 ? plans.filter(plan => matchesPlan(event, plan)) : [];
+        const description = event.title + " · " + time.textContent + " · " + state +
+          (laneIndex === 2 ? " · " + event.cal + (matched.length ? " · 対応計画: " + matched.map(plan => plan.title).join("、") : " · 対応する今日の計画なし") : "");
+        block.title = description; block.setAttribute("aria-label", description);
+        if (isPlan) {
+          block.type = "button"; block.dataset.planKey = event.calendarId + "/" + event.id;
+          block.setAttribute("aria-pressed", String(!!selectedPlan && event.id === selectedPlan.id && event.calendarId === selectedPlan.calendarId));
+          block.disabled = busy || !!activeRecord || storageBroken;
+          block.addEventListener("click", () => selectPlan(event));
+        }
+        block.append(title, time, status); lane.append(block);
+      });
+      lanes.append(lane);
+    });
+    content.append(lanes);
+    const nowLine = document.createElement("div"), nowLabel = document.createElement("span");
+    nowLine.id = "now-line"; nowLabel.id = "now-label"; nowLine.append(nowLabel); content.append(nowLine);
+    // 重複時は列幅を確保。横スクロールでも見出しは同じ幅で追従する。
+    const minWidth = largestColumns > 1 ? 50 + largestColumns * 64 * 3 + 32 : 0;
+    $("timeline").style.minWidth = minWidth + "px";
+    $("timeline-head").style.minWidth = minWidth + "px";
+    $("timeline").style.height = (to - from) * 112 + 48 + "px";
+    $("timeline").replaceChildren(content);
+    if (wasFocused) Array.from($("timeline").querySelectorAll("button")).find(button => button.dataset.planKey === wasFocused)?.focus({ preventScroll: true });
+    if (timelineDay !== now.toDateString()) { timelineDay = now.toDateString(); jumpNow(); }
+  }
+  const position = Math.max(0, Math.min((to - from) * 112, (hour(now) - from) * 112));
+  $("now-line").style.top = position + "px";
+  $("now-label").textContent = fmtTime(now);
+  $("timeline-past").style.height = position + "px";
+}
+function updateToday(plans, actuals, now) {
+  const nodes = plans.map(plan => {
+    const li = document.createElement("li"), time = document.createElement("span"), title = document.createElement("button");
+    time.className = "plan-time";
+    time.textContent = "計画 " + (plan.allDay ? "終日" : fmtTime(plan.start) + "〜" + fmtTime(plan.end));
+    title.type = "button"; title.className = "plan-pick"; title.textContent = plan.title;
+    title.disabled = busy || !!activeRecord || storageBroken;
+    title.addEventListener("click", () => selectPlan(plan));
+    li.append(time, title);
+    const overlaps = actuals.filter(actual => matchesPlan(actual, plan));
+    li.dataset.missed = String(!plan.allDay && !overlaps.length && plan.end <= now);
+    if (!overlaps.length) {
+      const empty = document.createElement("span"); empty.className = "unrecorded"; empty.textContent = planState(plan, actuals, now);
+      li.append(empty);
+    }
+    overlaps.forEach(actual => {
+      const line = document.createElement("span"); line.className = "actual";
+      line.textContent = "実績 " + fmtTime(actual.start) + "〜" + fmtTime(actual.end) +
+        (actual.recording ? "（記録中）" : "") + " · " + actual.title + " · " + actual.cal + (actual.source ? " · 計画に紐づく記録" : " · 時間重複（推定）");
+      li.append(line);
+    });
+    return li;
+  });
+  if (!nodes.length) {
+    const li = document.createElement("li"); li.className = "empty";
+    li.textContent = eventsLoaded ? "今日の計画ブロックはありません" : "計画と実績を読み込んでいます";
+    nodes.push(li);
+  }
+  actuals.filter(actual => !plans.some(plan => matchesPlan(actual, plan))).forEach(actual => {
+    const li = document.createElement("li"), title = document.createElement("span"), line = document.createElement("span");
+    title.className = "plan-title"; title.textContent = actual.title;
+    line.className = "actual"; line.textContent = "実績 " + fmtTime(actual.start) + "〜" + fmtTime(actual.end) + " · " + actual.cal +
+      (actual.recording ? " · 記録中" : "") + (actual.source && !actual.source.unplanned ? " · 元の予定は今日の計画外" : " · 対応する計画なし");
+    li.append(title, line); nodes.push(li);
+  });
+  $("today").replaceChildren(...nodes);
+}
+let detailsKey = "", destinationsKey = "";
+function renderDestinations(record) {
+  const selected = record ? recordDestination(record) : destination;
+  const calendars = [...recordCalendars];
+  // 復元した記録の元カレンダーや、プライマリへのフォールバックも選択状態を表示する。
+  if (record && !calendars.some(cal => cal.id === record.calendarId)) {
+    calendars.push({ id: record.calendarId, name: record.calendarName, fallback: record.fallback });
+  }
+  if (selected && !calendars.some(cal => cal.id === selected.id)) calendars.push(selected);
+  const key = JSON.stringify([calendars, selected, record && record.eventId, record && record.stopAt, busy, storageBroken]);
+  if (key === destinationsKey) return;
+  destinationsKey = key;
+  $("destination-field").hidden = !calendars.length;
+  $("destination-legend").textContent = record ? "終了時の保存先" : "記録先";
+  const nodes = calendars.map(cal => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "chip"; button.textContent = cal.name;
+    button.setAttribute("aria-pressed", String(!!selected && cal.id === selected.id));
+    button.disabled = busy || storageBroken || !!(record && record.stopAt);
+    button.addEventListener("click", async () => {
+      if (busy) return;
+      const expectedId = record ? record.eventId : null;
+      busy = true; render();
+      try {
+        await withRecordLock(() => {
+          restoreRecord();
+          if (storageBroken) return;
+          if ((activeRecord ? activeRecord.eventId : null) !== expectedId) throw new Error("別のタブで記録が変わりました。現在の表示を確認してください。");
+          if (activeRecord) {
+            if (activeRecord.stopAt) throw new Error("終了の保存先は既に確定しています。終了を再試行してください。");
+            saveRecord({ ...activeRecord, saveTo: cal });
+          } else {
+            localStorage.setItem(DESTINATION_KEY, cal.name);
+            selectedCalendar = cal.name; chooseDestination();
+          }
+        });
+      } catch (err) { feedback("記録先を保存できませんでした。" + errorText(err), true); }
+      finally { busy = false; render(); }
+    });
+    return button;
+  });
+  $("destination-chips").replaceChildren(...nodes);
+  // 選択中の保存先を必ず見せる。本体や集中ビューのスクロール位置は動かさない。
+  const chips = $("destination-chips"), chosen = nodes.find((node, index) => selected && calendars[index].id === selected.id);
+  if (chosen) {
+    if (chosen.offsetLeft < chips.scrollLeft) chips.scrollLeft = chosen.offsetLeft;
+    else if (chosen.offsetLeft + chosen.offsetWidth > chips.scrollLeft + chips.clientWidth) {
+      chips.scrollLeft = chosen.offsetLeft + chosen.offsetWidth - chips.clientWidth;
+    }
+  }
+}
+function renderStartEditor(record, now) {
+  if (editingStart && (!record || record.eventId !== startEditorId)) {
+    editingStart = false; startEditorId = null; startChoice = { offset: 0, at: null };
+  }
+  const pending = record && record.pendingStart;
+  const canEdit = !!(record && record.state === "recording" && !record.stopAt);
+  const open = canEdit && (editingStart || !!pending);
+  if (record) choosingStart = false;
+  $("choose-start").hidden = !!record;
+  $("choose-start").disabled = busy || storageBroken;
+  $("choose-start").setAttribute("aria-expanded", String(!record && choosingStart));
+  $("edit-start").hidden = !canEdit || !!pending;
+  $("edit-start").disabled = busy || storageBroken || !accessToken;
+  $("edit-start").setAttribute("aria-expanded", String(open));
+  $("start-field").hidden = record ? !open : !choosingStart;
+  $("start-legend").textContent = record ? "開始時刻を修正" : "開始時刻";
+  $("start-edit-actions").hidden = !record;
+  const disabled = busy || storageBroken || !!pending;
+  $("start-chips").querySelectorAll("button").forEach(button => {
+    button.disabled = disabled;
+    button.setAttribute("aria-pressed", String(!pending && Number(button.dataset.offset) === startChoice.offset));
+  });
+  $("start-time").disabled = disabled;
+  $("save-start").disabled = busy || storageBroken || !accessToken;
+  $("save-start").textContent = pending ? "修正を再試行" : "変更を保存";
+  $("cancel-start").hidden = !!pending;
+  $("cancel-start").disabled = busy;
+  try {
+    const start = pending ? new Date(pending.start) : chosenStart(now);
+    // 毎秒の描画で編集中のネイティブ時刻入力を上書きしない。
+    if (document.activeElement !== $("start-time")) $("start-time").value = timeInputValue(start);
+    $("start-preview").textContent = (pending ? "修正待ち · " : "開始 · ") + startDayTime(start);
+    $("choose-start").textContent = "開始 · " + (startChoice.offset === 0 ? "今" : startDayTime(start));
+  } catch {
+    $("start-preview").textContent = "開始時刻を入力してください";
+    $("choose-start").textContent = "開始 · 時刻を指定";
+    $("save-start").disabled = true;
+  }
+}
+function render() {
+  const now = new Date(), { current, next, target } = selectEvents(now);
+  const record = activeRecord;
+  const focusEvent = !manualMode && (selectedPlan || current);
+  renderStartEditor(record, now);
+  const start = record ? new Date(record.start) : focusEvent && focusEvent.start;
+  const end = record && record.goalEnd ? new Date(record.goalEnd) : !record && focusEvent ? focusEvent.end : null;
+  const recordNow = record && (record.stopAt || record.retroEnd) ? new Date(record.stopAt || record.retroEnd) : now;
+  const overtime = !!(record && end && recordNow >= end);
+  $("focus").classList.toggle("overtime", overtime);
+  $("focus").dataset.state = record ? overtime ? "overtime" : "recording" : "idle";
+  const past = !!focusEvent && focusEvent.end <= now;
+  const upcoming = !!focusEvent && focusEvent.start > now;
+  $("focus-label").textContent = record ? (record.stopAt ? "終了の保存待ち" : record.state === "pending" ? "着手の保存を確認してください" : record.retroEnd ? "後追い記録 · 終了で保存" : "記録中 · 今やること") : manualMode ? "手入力タスク" : selectedPlan ? "選択した計画" : current ? "今やること" : "ひと息、次に向けて";
+  $("focus-title").textContent = record ? record.title : focusEvent ? focusEvent.title : !eventsLoaded ? "予定を読み込んでいます" : manualMode ? "今から取り組むことは？" : next ? "次の予定まで" : "今は、予定のない時間";
+  $("focus-meta").textContent = record ? (record.sourceMeta || "手入力タスク") : focusEvent ? eventMeta(focusEvent) : !manualMode && next ? eventMeta(next) : "";
+  const timerMs = record ? recordNow - new Date(record.start) : focusEvent ? (past ? now - focusEvent.end : upcoming ? focusEvent.start - now : focusEvent.end - now) : !manualMode && next ? next.start - now : null;
+  const timer = timerMs == null ? { value: "—", unit: "" } : fmtTimer(timerMs);
+  $("timer-value").textContent = timer.value;
+  $("timer-unit").textContent = timer.unit;
+  $("timer-label").textContent = record ? record.retroEnd ? "記録する時間" : "着手からの経過" : focusEvent ? (past ? "計画終了から" : upcoming ? "開始予定まで" : "終了まで あと") : !manualMode && next ? "あと" : "自分のペースで";
+  $("timer-note").textContent = record ? fmtTime(new Date(record.start)) + " 着手" : "";
+  const sourceLate = !!record && record.sourceEnd && recordNow > new Date(record.sourceEnd);
+  $("selection-note").hidden = !past && !upcoming && !sourceLate;
+  $("selection-note").textContent = sourceLate ? "計画終了から " + fmtCountdown(recordNow - new Date(record.sourceEnd)) : past ? retrospectiveEnd ? "後追い記録" : "計画終了済み · 今からの実績" : upcoming ? "先行着手 · 今から" : "";
+  $("selection-actions").hidden = !!record || (!selectedPlan && !manualMode);
+  $("clear-selection").disabled = busy;
+  $("choose-manual").hidden = !!record || manualMode || !target;
+  $("choose-manual").disabled = busy || storageBroken;
+  $("retro-field").hidden = !!record || !selectedPlan || !retrospectiveEnd;
+  $("retro-end").disabled = busy;
+  if (retrospectiveEnd && Number.isFinite(Date.parse(retrospectiveEnd)) && document.activeElement !== $("retro-end")) {
+    const date = new Date(retrospectiveEnd);
+    $("retro-end").value = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0") + "T" + timeInputValue(date);
+  }
+  if (record && record.retroEnd) {
+    $("selection-note").hidden = false;
+    $("selection-note").textContent = "後追い記録 · " + startDayTime(new Date(record.start)) + "〜" + startDayTime(new Date(record.retroEnd));
+  }
+  $("goal").hidden = !record;
+  $("goal-time").textContent = end ? "目標終了 " + fmtTime(end) : "目標なし";
+  $("goal-remaining").textContent = record && end ? (overtime ? fmtCountdown(recordNow - end) + "超過" : "目標まで あと" + fmtCountdown(end - recordNow)) : "";
+  $("extend-goal").hidden = !record || !end || !!record.retroEnd;
+  $("extend-goal").disabled = busy || !!(record && (record.stopAt || record.pendingStart)) || storageBroken;
+  $("timer-value").parentElement.setAttribute("aria-label", $("timer-label").textContent + " " + (timerMs == null ? "予定なし" : fmtCountdown(timerMs)));
+  const progress = start && end ? (end > start ? Math.max(0, Math.min(1, (recordNow - start) / (end - start))) : 1) : 0;
+  $("ring").style.strokeDashoffset = String(2 * Math.PI * 150 * (1 - progress));
+  $("manual-field").hidden = !!record || !!target || !eventsLoaded;
+  $("task-name").disabled = busy;
+  $("duration-chips").querySelectorAll("button").forEach(button => {
+    button.disabled = busy;
+    button.setAttribute("aria-pressed", String(Number(button.dataset.minutes) === manualMinutes));
+  });
+  $("record-button").textContent = busy ? "保存しています…" : record ? (record.state === "pending" ? "着手を再試行" : record.stopAt ? "終了を再試行" : "終了") : "着手";
+  $("record-button").classList.toggle("is-recording", !!record);
+  $("record-button").disabled = busy || storageBroken || !accessToken || !!(record && (record.pendingStart || editingStart)) || (!record && (!eventsLoaded || !destination || (!target && !$("task-name").value.trim())));
+  if (discardConfirmation && (busy || !record || record.eventId !== discardConfirmation.eventId || Date.now() >= discardConfirmation.until)) {
+    resetDiscardConfirmation();
+  }
+  $("discard-actions").hidden = !record || record.state !== "recording";
+  $("discard-record").disabled = busy || storageBroken || !accessToken;
+  $("discard-record").textContent = discardConfirmation ? "破棄する" : "中止";
+  $("discard-record").dataset.confirm = String(!!discardConfirmation);
+  $("discard-help").hidden = !discardConfirmation;
+  const dest = record ? recordDestination(record) : destination;
+  $("destination").textContent = dest ? (record && dest.id !== record.calendarId ? "終了時の移動先 · " + dest.name : dest.fallback ? "プライマリに記録 · " + dest.name : "") : eventsLoaded ? "書き込み可能な記録先がありません" : "";
+  renderDestinations(record);
+  $("next-title").textContent = next ? next.title : eventsLoaded ? "この先の予定はありません" : "確認中…";
+  $("next-meta").textContent = next ? eventMeta(next) + " · あと " + fmtCountdown(next.start - now) +
+    (record && end && end > next.start ? " · 今の目標終了と重なります" : "") : "";
+  // 毎秒の更新で入力欄やdetailsを作り直さない。補助リストは内容が変わる時だけ更新。
+  const startOfDay = new Date(now); startOfDay.setHours(0, 0, 0, 0);
+  const endOfDay = new Date(startOfDay); endOfDay.setDate(endOfDay.getDate() + 1);
+  const deadlines = eventsCache.filter(e => DEADLINE_CALS.includes(e.cal) && e.end > now).slice(0, 10);
+  const dayEvents = eventsCache.filter(e => e.start < endOfDay && e.end > startOfDay);
+  const today = dayEvents.filter(e => PLAN_CALS.includes(e.cal));
+  const actuals = recordsCache.filter(e => e.start < endOfDay && e.end > startOfDay &&
+    !(record && e.id === record.eventId && [record.calendarId, recordDestination(record).id].includes(e.calendarId)));
+  // 作成直後の仮の1分イベントの代わりに、記録中の実際の経過を対応づける。
+  if (record && record.state === "recording" && recordNow > startOfDay && new Date(record.start) < endOfDay) {
+    actuals.push({ title: record.title, cal: recordDestination(record).name, start: new Date(record.start), end: recordNow, recording: true,
+      source: record.source || sourceFromEvent({ description: record.description }) });
+  }
+  actuals.sort((a, b) => a.start - b.start);
+  const missed = today.filter(plan => !plan.allDay && planState(plan, actuals, now) === "未着手・計画終了済み");
+  $("plan-status").hidden = !missed.length;
+  $("plan-status").textContent = "計画終了・未着手 " + missed.length + "件";
+  const key = JSON.stringify([eventsLoaded, deadlines, today, busy, !!record, storageBroken, Math.floor(+now / 60000), actuals.map(e => ({ ...e, end: e.recording ? Math.floor(+e.end / 60000) : +e.end }))]);
+  if (key !== detailsKey) {
+    detailsKey = key;
+    updateList("deadlines", deadlines, now, true); updateToday(today, actuals, now);
+  }
+  updateTimeline(dayEvents, today, actuals, now, startOfDay, endOfDay);
+  document.querySelectorAll(".cd").forEach(el => { el.textContent = fmtCountdown(Number(el.dataset.start) - now); });
+  pipSnapshot = {
+    title: record ? record.title : target ? target.title : $("task-name").value.trim() || $("focus-title").textContent,
+    status: $("focus-label").textContent, label: $("timer-label").textContent,
+    timer: timer.value, unit: timer.unit, overtime,
+    goal: !record && target ? "目標終了 " + fmtTime(target.end) : $("goal-time").textContent,
+    remaining: $("goal-remaining").textContent
+  };
+  updatePiP();
+}
+function eventPath(record) { return "calendars/" + encodeURIComponent(record.calendarId) + "/events"; }
+function sourceDescription(target) {
+  if (!target) return "Now Dashboard で着手した自由なタスク";
+  return "対応する予定のカレンダー: " + target.cal + "\\n予定開始: " + target.start.toISOString() + "\\n予定終了: " + target.end.toISOString() + "\\n表示: " + eventMeta(target) + String.fromCharCode(10) + "予定ID: " + target.id + String.fromCharCode(10) + "予定カレンダーID: " + target.calendarId;
+}
+async function createRecord(record) {
+  // クライアント生成IDで再試行を同じイベントに集約する（Googleのbase32hex形式）。
+  const body = { id: record.eventId, summary: record.title, description: record.description, extendedProperties: sourceProperties(record),
+    start: { dateTime: record.start }, end: { dateTime: new Date(Date.parse(record.start) + 60000).toISOString() } };
+  try { await api(eventPath(record), { method: "POST", body: JSON.stringify(body) }); }
+  catch (err) {
+    if (err.status !== 409) throw err;
+    // 通信切断で応答だけを失った場合、既に作成されたイベントを確認する。
+    const existing = await api(eventPath(record) + "/" + encodeURIComponent(record.eventId));
+    if (existing.status === "cancelled") throw new Error("記録用イベントが削除されています。");
+  }
+  saveRecord({ ...record, state: "recording" });
+  // 作成の再試行経由でも、次の着手は「今」を初期値に戻す。
+  $("task-name").value = "";
+  manualMinutes = null;
+  selectedPlan = null; manualMode = false; retrospectiveEnd = null;
+  startChoice = { offset: 0, at: null };
+}
+async function applyStartUpdate(record) {
+  const update = record.pendingStart;
+  if (!update) return;
+  // 仮イベントの終了より後へ開始を直す場合も、必ず正の長さでPATCHする。
+  const end = record.retroEnd || new Date(Math.max(Date.now(), Date.parse(update.start) + 60000)).toISOString();
+  await api(eventPath(record) + "/" + encodeURIComponent(record.eventId), {
+    method: "PATCH", body: JSON.stringify({ start: { dateTime: update.start }, end: { dateTime: end } })
+  });
+  saveRecord({ ...record, start: update.start, goalEnd: update.goalEnd, pendingStart: null });
+  recordsRevision++;
+}
+async function findRecordEvent(record) {
+  try {
+    const event = await api(eventPath(record) + "/" + encodeURIComponent(record.eventId));
+    return event.status === "cancelled" ? null : event;
+  } catch (err) {
+    if (err.status === 404 || err.status === 410) return null;
+    throw err;
+  }
+}
+async function finishRecord(record) {
+  const dest = record.finishDestination;
+  const finalRecord = { ...record, calendarId: dest.id, calendarName: dest.name, fallback: dest.fallback };
+  const body = JSON.stringify({ start: { dateTime: record.start }, end: { dateTime: record.stopAt }, extendedProperties: sourceProperties(record) });
+  if (dest.id !== record.calendarId) {
+    // moveの応答だけ失われた場合は、移動先を確認して再開する。複製は作らない。
+    const moved = await findRecordEvent(finalRecord);
+    if (moved) {
+      await api(eventPath(finalRecord) + "/" + encodeURIComponent(record.eventId), { method: "PATCH", body });
+    } else {
+      await api(eventPath(record) + "/" + encodeURIComponent(record.eventId), { method: "PATCH", body });
+      await api(eventPath(record) + "/" + encodeURIComponent(record.eventId) + "/move?destination=" + encodeURIComponent(dest.id), { method: "POST" });
+    }
+  } else {
+    await api(eventPath(record) + "/" + encodeURIComponent(record.eventId), { method: "PATCH", body });
+  }
+  return finalRecord;
+}
+async function discardRecord(expectedId) {
+  restoreRecord();
+  if (storageBroken) return;
+  const record = activeRecord;
+  if (!record || record.eventId !== expectedId) throw new Error("別のタブで記録が変わりました。現在の表示を確認してください。");
+  if (record.state !== "recording") throw new Error("着手の保存を先に確認してください。");
+  let locatedRecord = record;
+  // 選択中の保存先や開始時刻の修正待ちは無視し、作成済みイベントを削除する。
+  // 終了時のmoveの応答だけを失った場合は、既に移動済みの所在を確認する。
+  if (record.stopAt && record.finishDestination && record.finishDestination.id !== record.calendarId) {
+    const movedRecord = { ...record, calendarId: record.finishDestination.id };
+    if (await findRecordEvent(movedRecord)) locatedRecord = movedRecord;
+  }
+  await api(eventPath(locatedRecord) + "/" + encodeURIComponent(locatedRecord.eventId), { method: "DELETE" });
+  localStorage.removeItem(STORAGE_KEY);
+  activeRecord = null;
+  recordsRevision++;
+  const keepEvent = e => e.id !== record.eventId || ![record.calendarId, locatedRecord.calendarId].includes(e.calendarId);
+  recordsCache = recordsCache.filter(keepEvent);
+  // プライマリへのフォールバック先が計画系カレンダーだった場合も表示から除く。
+  eventsCache = eventsCache.filter(keepEvent);
+  editingStart = false; startEditorId = null; startChoice = { offset: 0, at: null };
+  feedback("記録を中止しました。");
+}
+async function changeRecord(expectedId) {
+  // 他タブの保存も再読込して、古い画面から別の記録を開始しない。
+  restoreRecord();
+  if (storageBroken) return;
+  if ((activeRecord ? activeRecord.eventId : null) !== expectedId) {
+    throw new Error("別のタブで記録が変わりました。現在の表示を確認してください。");
+  }
+  if (activeRecord) {
+    if (activeRecord.state === "pending") { await createRecord(activeRecord); return; }
+    if (activeRecord.pendingStart) throw new Error("開始時刻の修正を先に再試行してください。");
+    let record = activeRecord;
+    // 終了時刻を先に固定。PATCHの応答が失われても再試行で記録時間を延ばさない。
+    const stopAt = record.stopAt || record.retroEnd || new Date(Math.max(Date.now(), Date.parse(record.start) + 1)).toISOString();
+    if (Date.parse(stopAt) <= Date.parse(record.start)) throw new Error("終了日時は開始より後にしてください。開始時刻を修正できます。");
+    saveRecord({ ...record, stopAt, finishDestination: recordDestination(record) });
+    record = await finishRecord(activeRecord);
+    localStorage.removeItem(STORAGE_KEY);
+    activeRecord = null;
+    recordsRevision++;
+    recordsCache = recordsCache.filter(e => e.id !== record.eventId);
+    recordsCache.push({ id: record.eventId, calendarId: record.calendarId, title: record.title,
+      cal: record.calendarName, start: new Date(record.start), end: new Date(stopAt), source: record.source || sourceFromEvent({ description: record.description }) });
+    const actualMinutes = Math.round((Date.parse(stopAt) - Date.parse(record.start)) / 60000);
+    let result = "実績 " + actualMinutes + "分";
+    if (record.sourceStart && record.sourceEnd) {
+      const planMinutes = Math.round((Date.parse(record.sourceEnd) - Date.parse(record.sourceStart)) / 60000);
+      const diff = actualMinutes - planMinutes;
+      result += "（計画 " + planMinutes + "分） · " + (diff > 0 ? diff + "分超過" : diff < 0 ? -diff + "分短縮" : "計画どおり");
+    }
+    feedback(result + "。記録しました。", false, true);
+    return;
+  }
+  const now = new Date(), { target } = selectEvents(now), start = chosenStart(now);
+  const title = target ? target.title : $("task-name").value.trim();
+  if (!title) { $("task-name").focus(); return; }
+  if (!eventsLoaded || !destination) throw new Error("記録先を確認できません。予定の更新をお待ちください。");
+  const retroEnd = selectedPlan && retrospectiveEnd ? new Date(retrospectiveEnd) : null;
+  if (retroEnd && (!Number.isFinite(+retroEnd) || retroEnd > now || retroEnd <= start)) throw new Error("後追い記録の終了日時は、開始より後・現在以前にしてください。");
+  const record = { state: "pending", eventId: crypto.randomUUID().replaceAll("-", ""),
+    calendarId: destination.id, calendarName: destination.name, fallback: destination.fallback,
+    title, start: start.toISOString(), description: sourceDescription(target),
+    source: target ? { calendarId: target.calendarId, eventId: target.id, start: target.start.toISOString(), end: target.end.toISOString() } : { unplanned: true },
+    retroEnd: retroEnd ? retroEnd.toISOString() : null,
+    sourceStart: target ? target.start.toISOString() : null, sourceEnd: target ? target.end.toISOString() : null,
+    sourceMeta: target ? eventMeta(target) : null,
+    goalEnd: target ? target.end.toISOString() : manualMinutes ? new Date(+start + manualMinutes * 60000).toISOString() : null };
+  saveRecord(record);
+  await createRecord(record);
+}
+async function withRecordLock(action) {
+  if (navigator.locks) {
+    await navigator.locks.request(STORAGE_KEY, { ifAvailable: true }, async lock => {
+      if (!lock) throw new Error("別のタブで保存中です。少し待ってから再試行してください。");
+      await action();
+    });
+  } else await action();
+}
+$("jump-now").addEventListener("click", jumpNow);
+$("choose-start").addEventListener("click", () => {
+  if (busy || activeRecord || storageBroken) return;
+  choosingStart = !choosingStart; render();
+});
+$("clear-selection").addEventListener("click", () => {
+  if (busy || activeRecord) return;
+  selectedPlan = null; manualMode = false; retrospectiveEnd = null; startChoice = { offset: 0, at: null }; render();
+});
+$("choose-manual").addEventListener("click", () => {
+  if (busy || activeRecord) return;
+  selectedPlan = null; manualMode = true; retrospectiveEnd = null; selectionDay = new Date().toDateString();
+  startChoice = { offset: 0, at: null }; render(); $("task-name").focus();
+});
+$("retro-end").addEventListener("input", () => {
+  if (busy || activeRecord) return;
+  const value = $("retro-end").value;
+  retrospectiveEnd = value && Number.isFinite(+new Date(value)) ? new Date(value).toISOString() : "invalid";
+  // 空欄や不正値は送信時に検証。入力中の表示は書き換えない。
+});
+$("record-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy || $("record-button").disabled) return;
+  const expectedId = activeRecord ? activeRecord.eventId : null;
+  busy = true; render();
+  feedback("");
+  try {
+    await withRecordLock(() => changeRecord(expectedId));
+  } catch (err) { feedback("保存できませんでした。" + errorText(err), true); }
+  finally { busy = false; render(); }
+});
+$("discard-record").addEventListener("click", async () => {
+  if (busy || !activeRecord || activeRecord.state !== "recording" || $("discard-record").disabled) return;
+  const expectedId = activeRecord.eventId;
+  if (!discardConfirmation || discardConfirmation.eventId !== expectedId || Date.now() >= discardConfirmation.until) {
+    resetDiscardConfirmation();
+    discardConfirmation = { eventId: expectedId, until: Date.now() + 4000 };
+    discardTimer = setTimeout(() => { resetDiscardConfirmation(); render(); }, 4000);
+    render();
+    return;
+  }
+  resetDiscardConfirmation();
+  busy = true; feedback(""); render();
+  try {
+    await withRecordLock(() => discardRecord(expectedId));
+  } catch (err) { feedback("中止できませんでした。" + errorText(err), true); }
+  finally { busy = false; render(); }
+});
+$("duration-chips").querySelectorAll("button").forEach(button => {
+  button.addEventListener("click", () => {
+    if (busy || activeRecord) return;
+    const minutes = Number(button.dataset.minutes);
+    manualMinutes = manualMinutes === minutes ? null : minutes;
+    feedback(""); render();
+  });
+});
+$("start-chips").querySelectorAll("button").forEach(button => {
+  button.addEventListener("click", () => {
+    if (busy || (activeRecord && (!editingStart || activeRecord.pendingStart))) return;
+    startChoice = { offset: Number(button.dataset.offset), at: null };
+    if (!activeRecord && retrospectiveEnd && chosenStart() >= new Date(retrospectiveEnd)) retrospectiveEnd = null;
+    render();
+  });
+});
+$("start-time").addEventListener("input", () => {
+  if (busy || (activeRecord && (!editingStart || activeRecord.pendingStart))) return;
+  const value = $("start-time").value;
+  startChoice = { offset: null, at: null };
+  if (value) {
+    const now = new Date(), start = new Date(now);
+    const [hours, minutes] = value.split(":").map(Number);
+    start.setHours(hours, minutes, 0, 0);
+    // 時刻だけの入力は直近の過去に解決する。日付をプレビューして日跨ぎを明示。
+    if (start > now) start.setDate(start.getDate() - 1);
+    startChoice.at = +start;
+  }
+  render();
+});
+$("edit-start").addEventListener("click", () => {
+  if (busy || !activeRecord || activeRecord.state !== "recording" || activeRecord.stopAt) return;
+  editingStart = !editingStart;
+  startEditorId = editingStart ? activeRecord.eventId : null;
+  startChoice = editingStart ? { offset: null, at: Date.parse(activeRecord.start) } : { offset: 0, at: null };
+  render();
+});
+$("cancel-start").addEventListener("click", () => {
+  if (busy || (activeRecord && activeRecord.pendingStart)) return;
+  editingStart = false; startEditorId = null; startChoice = { offset: 0, at: null }; render();
+});
+$("save-start").addEventListener("click", async () => {
+  if (busy || !activeRecord || $("save-start").disabled) return;
+  const expectedId = activeRecord.eventId;
+  busy = true; feedback(""); render();
+  try {
+    await withRecordLock(async () => {
+      restoreRecord();
+      if (storageBroken) return;
+      const record = activeRecord;
+      if (!record || record.eventId !== expectedId) throw new Error("別のタブで記録が変わりました。現在の表示を確認してください。");
+      if (record.state !== "recording" || record.stopAt) throw new Error("現在の記録の開始時刻は変更できません。");
+      if (!record.pendingStart) {
+        const start = chosenStart();
+        if (record.retroEnd && start >= new Date(record.retroEnd)) throw new Error("開始時刻は後追い記録の終了日時より前にしてください。");
+        const goalEnd = record.goalEnd ? new Date(Date.parse(record.goalEnd) + (+start - Date.parse(record.start))).toISOString() : null;
+        // API応答やローカル保存に失敗しても、同じ値で修正を再試行する。
+        saveRecord({ ...record, pendingStart: { start: start.toISOString(), goalEnd } });
+      }
+      await applyStartUpdate(activeRecord);
+      editingStart = false; startEditorId = null; startChoice = { offset: 0, at: null };
+      feedback("開始時刻を修正しました。");
+    });
+  } catch (err) { feedback("開始時刻を保存できませんでした。" + errorText(err), true); }
+  finally { busy = false; render(); }
+});
+$("extend-goal").addEventListener("click", async () => {
+  if (busy || !activeRecord || !activeRecord.goalEnd || activeRecord.stopAt) return;
+  const expectedId = activeRecord.eventId;
+  busy = true; feedback(""); render();
+  try {
+    await withRecordLock(() => {
+      restoreRecord();
+      if (storageBroken) return;
+      if (!activeRecord || activeRecord.eventId !== expectedId) throw new Error("別のタブで記録が変わりました。現在の表示を確認してください。");
+      if (activeRecord.stopAt || activeRecord.pendingStart || !activeRecord.goalEnd) throw new Error("現在の記録の目標は変更できません。");
+      saveRecord({ ...activeRecord, goalEnd: new Date(Date.parse(activeRecord.goalEnd) + 10 * 60000).toISOString() });
+    });
+  } catch (err) { feedback("目標を保存できませんでした。" + errorText(err), true); }
+  finally { busy = false; render(); }
+});
+$("task-name").addEventListener("input", render);
+window.addEventListener("storage", event => {
+  if (event.key === THEME_KEY || event.key === null) restoreTheme();
+  if (event.key === STORAGE_KEY || event.key === null) { restoreRecord(); render(); }
+  if (event.key === DESTINATION_KEY || event.key === null) {
+    restoreDestination(); chooseDestination(destination && destination.fallback ? destination : null); render();
+  }
+});
+function tick() {
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("ja-JP", { hour12: false });
+  $("date").textContent = now.toLocaleDateString("ja-JP", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  render();
+}
+let authAttempts = 0;
+function initAuth() {
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    if (++authAttempts < 50) setTimeout(initAuth, 300);
+    else $("login-err").textContent = "Googleの認証を読み込めませんでした。通信を確認して再読み込みしてください。";
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: SCOPE,
+    error_callback: () => { $("login-err").textContent = "接続を完了できませんでした。もう一度お試しください。"; },
+    callback: async resp => {
+      if (resp.error || !resp.access_token) { showAuthError("サインインに失敗しました。もう一度お試しください。"); return; }
+      accessToken = resp.access_token;
+      $("account").textContent = "Google Calendar · 連携中";
+      $("login-err").textContent = "";
+      $("signin").hidden = true; $("app").hidden = false;
+      render();
+      // 再認証でもタイマーを重複作成しない。
+      if (!refreshTimer) refreshTimer = setInterval(loadEvents, 60000);
+      if (!tokenTimer) tokenTimer = setInterval(() => {
+        if (tokenClient && accessToken) tokenClient.requestAccessToken({ prompt: "" });
+      }, 50 * 60000);
+      await loadEvents();
+    }
+  });
+  $("login").disabled = false;
+}
+$("login").addEventListener("click", () => {
+  if (tokenClient) { $("login-err").textContent = ""; tokenClient.requestAccessToken(); }
+});
+window.addEventListener("load", initAuth);
+// タブの復帰時にも、その時点の時刻と予定を反映する。
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { restoreRecord(); restoreDestination(); tick(); loadEvents(); }
+});
+restoreDestination();
+restoreRecord();
+restoreTheme();
+updatePiPButton();
+if (activeRecord) { $("app").hidden = false; $("login").textContent = "Googleに接続して記録を続ける"; }
+setInterval(() => { if (!pipWindow) tick(); }, 1000); tick();
+</script>
+</body>
+</html>`;
+
+const USAGE_HTML = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>アプリ使用記録</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8f5;--panel:#fff;--text:#17251e;--muted:#40554a;--line:#7c8d84;--accent:#23613a;--bar:#2e7d4f}
+@media(prefers-color-scheme:dark){:root{--bg:#070c10;--panel:#0e171d;--text:#f3f8fa;--muted:#c0d1da;--line:#647d89;--accent:#bdecb5;--bar:#57a773}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6}
+main{max-width:920px;margin:0 auto;padding:24px}
+h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+button{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:8px 16px;background:var(--panel);color:var(--text);cursor:pointer;min-height:44px}
+button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:12px}
+.row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 90px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.row .name{overflow-wrap:anywhere}.row .val{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:14px;background:color-mix(in srgb,var(--line) 25%,transparent);border-radius:7px;overflow:hidden}
+.fill{height:100%;background:var(--bar);border-radius:7px}
+table{border-collapse:collapse;font-size:10px}td,th{width:26px;height:20px;text-align:center;padding:0}
+td{border:1px solid color-mix(in srgb,var(--line) 40%,transparent)}
+.scroll{overflow-x:auto}label{font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>アプリ使用記録</h1>
+<p class="sub">Googleカレンダー「25 Screen Time」を読み取って集計します。</p>
+<div class="controls">
+  <button id="login">Googleに接続</button>
+  <button data-days="1" aria-pressed="false">今日</button>
+  <button data-days="7" aria-pressed="true">7日</button>
+  <button data-days="30" aria-pressed="false">30日</button>
+  <label><input type="checkbox" id="exclude-idle" checked> 無操作120秒以上の区間を除く</label>
+</div>
+<p id="status" class="sub">未接続です。</p>
+<section><div class="stats" id="stats"></div></section>
+<section><h2>アプリ・ドメイン別</h2><div id="apps"></div></section>
+<section><h2>カテゴリ別</h2><div id="cats"></div></section>
+<section><h2>端末別</h2><div id="devices"></div></section>
+<section><h2>曜日×時刻</h2><div class="scroll" id="heat"></div></section>
+</main>
+<script>
+const CLIENT_ID="895547311605-7r13sp5mocs4pa9t2hjsigvn89k9hu6s.apps.googleusercontent.com";
+const SCOPE="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
+const CAL_ID="a6f09596919c74216ef51e777142b956d21d316f706c3e7d48356eacb13aeff9@group.calendar.google.com";
+let tokenClient=null,accessToken=null,days=7,events=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+"時間"+m+"分":m+"分"}
+function category(name,domain){
+  const d=(domain||name||"").toLowerCase();
+  if(["x.com","twitter.com","instagram.com"].includes(d)||["x","instagram","twitter"].includes(d))return"SNS";
+  if(d.includes("youtube")||d.includes("nicovideo"))return"動画";
+  if(/code|cursor|terminal|iterm|warp|github|gitlab/.test(d))return"開発";
+  if(/classroom|docs.google|drive.google|notion|obsidian/.test(d))return"勉強・文書";
+  if(/line|slack|discord|messenger|mail/.test(d))return"連絡";
+  return"その他";
+}
+async function load(){
+  if(!accessToken)return;
+  $("status").textContent="読み取り中…";
+  const end=new Date();const start=new Date(end-days*864e5);
+  let items=[],pageToken="";
+  do{
+    const q=new URLSearchParams({timeMin:start.toISOString(),timeMax:end.toISOString(),singleEvents:"true",orderBy:"startTime",maxResults:"2500"});
+    if(pageToken)q.set("pageToken",pageToken);
+    const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(CAL_ID)+"/events?"+q,{headers:{Authorization:"Bearer "+accessToken}});
+    if(!r.ok){$("status").textContent="読み取りに失敗しました（"+r.status+"）。";return}
+    const data=await r.json();items=items.concat(data.items||[]);pageToken=data.nextPageToken||"";
+  }while(pageToken);
+  events=items.filter(e=>e.start&&e.start.dateTime&&e.end&&e.end.dateTime);
+  $("status").textContent=events.length+"件の区間を読み取りました。";
+  render();
+}
+function render(){
+  const excludeIdle=$("exclude-idle").checked;
+  const segs=events.map(e=>{
+    const p=(e.extendedProperties&&e.extendedProperties.private)||{};
+    const start=new Date(e.start.dateTime),end=new Date(e.end.dateTime);
+    return{name:e.summary||"(無題)",domain:p.domain||"",path:p.path||"",device:p.device||"(旧記録)",idle:Number(p.idle_sec||0),start,end,sec:(end-start)/1000};
+  }).filter(s=>s.sec>0&&(!excludeIdle||s.idle<120));
+  const total=segs.reduce((a,s)=>a+s.sec,0);
+  const sns=segs.filter(s=>category(s.name,s.domain)==="SNS").reduce((a,s)=>a+s.sec,0);
+  const longest=segs.reduce((a,s)=>Math.max(a,s.sec),0);
+  const perDay=total/Math.max(days,1);
+  $("stats").innerHTML=[["合計",fmt(total)],["SNS",fmt(sns)],["1日平均",fmt(perDay)],["年換算",fmt(perDay*365)],["セッション数",segs.length+"回"],["最長セッション",fmt(longest)]]
+    .map(([k,v])=>'<div class="stat"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join("");
+  const byApp=new Map(),byCat=new Map(),byDev=new Map();
+  for(const s of segs){
+    const key=s.domain?(s.path?s.domain+"/"+s.path:s.domain):s.name;byApp.set(key,(byApp.get(key)||0)+s.sec);
+    byDev.set(s.device,(byDev.get(s.device)||0)+s.sec);
+    const c=category(s.name,s.domain);byCat.set(c,(byCat.get(c)||0)+s.sec);
+  }
+  const bars=map=>{const rows=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,30);const max=rows.length?rows[0][1]:1;
+    return rows.map(([k,v])=>'<div class="row"><span class="name">'+esc(k)+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.max(1,v/max*100)+'%"></span></span><span class="val">'+esc(fmt(v))+'</span></div>').join("")||"<p>記録がありません。</p>"};
+  $("apps").innerHTML=bars(byApp);$("cats").innerHTML=bars(byCat);$("devices").innerHTML=bars(byDev);
+  const heat=Array.from({length:7},()=>Array(24).fill(0));
+  for(const s of segs){let t=new Date(s.start);while(t<s.end){const next=new Date(t);next.setMinutes(60,0,0);
+    const chunk=Math.min(next,s.end);heat[(t.getDay()+6)%7][t.getHours()]+=(chunk-t)/1000;t=next;}}
+  const hmax=Math.max(1,...heat.flat());
+  const dayNames=["月","火","水","木","金","土","日"];
+  let html="<table><tr><th></th>"+Array.from({length:24},(_,h)=>"<th>"+h+"</th>").join("")+"</tr>";
+  heat.forEach((row,i)=>{html+="<tr><th>"+dayNames[i]+"</th>"+row.map(v=>'<td title="'+esc(fmt(v))+'" style="background:color-mix(in srgb,var(--bar) '+Math.round(v/hmax*85)+'%,transparent)"></td>').join("")+"</tr>"});
+  $("heat").innerHTML=html+"</table>";
+}
+document.querySelectorAll("[data-days]").forEach(b=>b.addEventListener("click",()=>{
+  days=Number(b.dataset.days);
+  document.querySelectorAll("[data-days]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  load();
+}));
+$("exclude-idle").addEventListener("change",render);
+window.addEventListener("load",()=>{
+  const init=()=>{if(!window.google||!google.accounts)return setTimeout(init,200);
+    tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
+      callback:r=>{if(r.access_token){accessToken=r.access_token;$("login").textContent="接続済み";load()}}});};
+  init();
+});
+$("login").addEventListener("click",()=>{if(tokenClient)tokenClient.requestAccessToken()});
+</script>
+</body>
+</html>
+`;
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") return new Response("ok");
+    if (url.pathname === "/usage") return new Response(USAGE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+    return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+};
