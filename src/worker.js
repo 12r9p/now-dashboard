@@ -1848,6 +1848,7 @@ function requestToken(interactive){
 // --- 取得（大量カレンダー前提: 期間限定・ページング・キャッシュ） ---
 function cacheKey(r){return "usage-cache:"+fmtDate(r.start)+":"+fmtDate(r.end)}
 async function fetchSegs(){
+ $("app").hidden=false;
  var r=range();
  try{
   var cached=JSON.parse(localStorage.getItem(cacheKey(r))||"null");
@@ -1902,6 +1903,7 @@ function visible(){
 }
 // --- 描画 ---
 function render(){
+ $("app").hidden=false;
  syncUrl();
  $("date").value=state.date;
  document.querySelectorAll("[data-mode]").forEach(function(b){
