@@ -1956,7 +1956,7 @@ function drawHourly(segs){
  var totals=CATEGORIES.map(function(c,ci){return{name:c.name,color:c.color,sec:data.reduce(function(a,d){return a+d[ci]},0)}})
   .filter(function(c){return c.sec>0});
  $("legend").innerHTML=totals.map(function(c){
-  return "<span><i style=\"background:"+c.color+"\"></i>"+esc(c.name)+" "+fmt(c.sec)+"</span>"}).join("");
+  return "<span><i style=\\"background:"+c.color+"\\"></i>"+esc(c.name)+" "+fmt(c.sec)+"</span>"}).join("");
 }
 function renderApps(segs){
  var byApp=new Map();
