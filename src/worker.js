@@ -1890,7 +1890,7 @@ function parseEvent(e){
   device:p.device||desc.device||"(旧記録)",focus:p.focus_mode||desc.focus_mode||"",
   battery:p.battery||desc.battery||"",power:desc.power_source||"",
   idle:Number(p.idle_sec||desc.idle_sec||0),start:start,end:end,sec:(end-start)/1000,
-  bounds:[desc.window_x,desc.window_y,desc.window_w,desc.window_h].map(Number)};
+  bounds:[desc.window_x,desc.window_y,desc.window_w,desc.window_h].map(Number),screen:[Number(desc.screen_w)||0,Number(desc.screen_h)||0],tz:Number(desc.tz_offset_min)};
 }
 function visible(){
  var exclude=$("exclude-idle").checked;
@@ -1915,7 +1915,13 @@ function render(){
  var total=segs.reduce(function(a,s){return a+s.sec},0);
  $("total-title").textContent=state.mode==="week"?"今週の合計":(state.date===todayStr()?"今日の合計":state.date+" の合計");
  $("total").innerHTML=fmt(total).replace(/(\d+)(時間|分|秒)/g,"$1<small>$2</small>");
- $("status").textContent=state.segs.length+" 件の記録 / "+(state.mode==="week"?"週":"日")+"表示";
+ var lastByDevice={};state.segs.forEach(function(sg){
+  if(!lastByDevice[sg.device]||sg.end>lastByDevice[sg.device])lastByDevice[sg.device]=sg.end});
+ var stale=Object.keys(lastByDevice).filter(function(d){
+  return Date.now()-lastByDevice[d]>3600000}).map(function(d){
+  return d+" は"+Math.round((Date.now()-lastByDevice[d])/60000)+"分前から記録なし"});
+ $("status").textContent=state.segs.length+" 件の記録 / "+(state.mode==="week"?"週":"日")+"表示"
+  +(stale.length?"（"+stale.join("、")+"）":"");
  drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);
  if(params.get("format")==="json"){
   document.body.innerHTML="<pre>"+esc(JSON.stringify(statsJson(segs,total),null,2))+"</pre>";
@@ -2028,8 +2034,8 @@ function renderLayout(){
    &&s.start.toDateString()===at.toDateString()&&s.start<=at});
  var latest=new Map();segs.forEach(function(s){latest.set(s.app,s)});
  var rects=[...latest.values()];
- var maxX=Math.max(1512,Math.max.apply(null,rects.map(function(s){return s.bounds[0]+s.bounds[2]}).concat([0])));
- var maxY=Math.max(982,Math.max.apply(null,rects.map(function(s){return s.bounds[1]+s.bounds[3]}).concat([0])));
+ var maxX=Math.max(1512,Math.max.apply(null,rects.map(function(s){return Math.max(s.bounds[0]+s.bounds[2],s.screen?s.screen[0]:0)}).concat([0])));
+ var maxY=Math.max(982,Math.max.apply(null,rects.map(function(s){return Math.max(s.bounds[1]+s.bounds[3],s.screen?s.screen[1]:0)}).concat([0])));
  var box=$("layout");box.style.aspectRatio=maxX+"/"+maxY;
  var active=rects.find(function(s){return s.start<=at&&at<s.end});
  box.innerHTML=rects.map(function(s){
