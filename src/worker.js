@@ -2120,7 +2120,7 @@ export default {
         example: "/usage?format=json&mode=day&date=2026-12-27&device=all",
       });
     }
-    if (url.pathname === "/usage") return new Response(USAGE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/usage") return new Response(USAGE_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
   }
 };
