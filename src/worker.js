@@ -1771,7 +1771,7 @@ function render(){
   const segs=events.map(e=>{
     const p=(e.extendedProperties&&e.extendedProperties.private)||{};
     const start=new Date(e.start.dateTime),end=new Date(e.end.dateTime);
-    const desc={};(e.description||"").split("\n").forEach(line=>{const i=line.indexOf("=");if(i>0)desc[line.slice(0,i)]=line.slice(i+1)});
+    const desc={};(e.description||"").split("\\n").forEach(line=>{const i=line.indexOf("=");if(i>0)desc[line.slice(0,i)]=line.slice(i+1)});
     return{name:e.summary||"(無題)",domain:p.domain||"",path:p.path||"",device:p.device||"(旧記録)",focus:p.focus_mode||desc.focus_mode||"",battery:p.battery||desc.battery||"",idle:Number(p.idle_sec||0),start,end,sec:(end-start)/1000,
       bounds:[desc.window_x,desc.window_y,desc.window_w,desc.window_h].map(Number),app:desc.app||e.summary||""};
   }).filter(s=>s.sec>0&&(!excludeIdle||s.idle<120));
