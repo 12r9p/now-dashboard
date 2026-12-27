@@ -2236,7 +2236,7 @@ function displayName(key){
 var iconCache={};
 try{iconCache=JSON.parse(localStorage.getItem("app-icons")||"{}")}catch(e){}
 var ICON_URLS={
-"Muse":"https://cdn.simpleicons.org/meta","Ghostty":"https://cdn.simpleicons.org/ghostty",
+"Muse":"https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/93/12/34/93123493-6c45-4597-fb82-2ac462a0cf41/HatchAppIconPublic-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg","setlog":"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/12/7b/27/127b2702-551a-349d-53a5-ab986096e54e/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/100x100bb.jpg","Ghostty":"https://cdn.simpleicons.org/ghostty",
 "Discord":"https://cdn.simpleicons.org/discord","Instagram":"https://cdn.simpleicons.org/instagram",
 "X":"https://cdn.simpleicons.org/x","LINE":"https://cdn.simpleicons.org/line",
 "Finder":"https://cdn.simpleicons.org/finder","Safari":"https://cdn.simpleicons.org/safari",
