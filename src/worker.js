@@ -2161,7 +2161,7 @@ function drawHourly(segs){
   d.forEach(function(v,ci){
    if(!v)return;var h=(H-48)*v/max;
    ctx.fillStyle=CATEGORIES[ci].color;
-   ctx.beginPath();ctx.roundRect(56+i*bw+2,y-h,bw-4,h,3);ctx.fill();
+   ctx.fillRect(56+i*bw+2,y-h,bw-4,h);
    y-=h;
   });
  });
@@ -2332,7 +2332,7 @@ function renderMonthly(){
  entries.forEach(function(e,i){
   var h=(canvas.height-48)*e[1]/max;
   ctx.fillStyle="#0a84ff";ctx.beginPath();
-  ctx.roundRect(56+i*bw+2,canvas.height-24-h,bw-4,h,3);ctx.fill();
+  ctx.fillRect(56+i*bw+2,canvas.height-24-h,bw-4,h);
   ctx.fillStyle="rgba(140,140,145,.95)";
   ctx.fillText(e[0].slice(5)+"月",56+i*bw+bw/2,canvas.height-6);
  });
