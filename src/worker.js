@@ -2862,7 +2862,14 @@ $("signin-btn").addEventListener("click",async function(){
  await requestToken(true);fetchSegs()});
 $("stats-target").addEventListener("change",render);
 $("stats-device").addEventListener("change",render);
-$("detail-close").addEventListener("click",function(){var m=$("app-detail");m.hidden=true;m.style.display="none"});
+function closeDetail(){var m=$("app-detail");m.hidden=true;m.style.display="none"}
+$("detail-close").addEventListener("click",closeDetail);
+$("app-detail").addEventListener("click",function(e){if(e.target===$("app-detail"))closeDetail()});
+var detailTouchY=null;
+$("app-detail").addEventListener("touchstart",function(e){detailTouchY=e.touches[0].clientY},{passive:true});
+$("app-detail").addEventListener("touchmove",function(e){
+ if(detailTouchY!==null&&e.touches[0].clientY-detailTouchY>80){closeDetail();detailTouchY=null}
+},{passive:true});
 $("export-csv").addEventListener("click",function(){
  var rows=[["start","end","device","app","domain","seconds"]];
  visible().forEach(function(s){rows.push([s.start.toISOString(),s.end.toISOString(),s.device,s.app,s.domain,Math.round(s.sec)])});
