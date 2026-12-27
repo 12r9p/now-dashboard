@@ -2489,9 +2489,14 @@ $("calgrid").addEventListener("touchmove",function(e){
  var dy=e.touches[0].clientY-e.touches[1].clientY;
  var dist=Math.hypot(dx,dy);
  if(pinchDist===null){pinchDist=dist;pinchScale=calScale;return}
- setCalScale(pinchScale*dist/pinchDist);
+ calScale=Math.min(11520,Math.max(10,pinchScale*dist/pinchDist));
+ var inner=$("calgrid").lastElementChild;
+ if(inner){inner.style.transformOrigin="top left";
+  inner.style.transform="scaleY("+(calScale/pinchScale)+")"}
 },{passive:false});
-$("calgrid").addEventListener("touchend",function(){pinchDist=null;pinchScale=null});
+$("calgrid").addEventListener("touchend",function(){
+ if(pinchDist!==null)renderCalGrid(visible());
+ pinchDist=null;pinchScale=null});
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
  e.preventDefault();
