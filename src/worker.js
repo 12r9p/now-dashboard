@@ -1812,6 +1812,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
 main{padding-bottom:96px}
+#devices{display:none!important}#device-checks{display:flex;gap:14px;overflow-x:auto;white-space:nowrap;padding-bottom:8px;margin-bottom:12px}label.check{margin:0;flex:none}select,input[type=date]{max-width:100%;min-width:0;flex:1 1 130px}.card{overflow:hidden}img{max-width:100%}
 </style>
 </head>
 <body>
