@@ -1834,7 +1834,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 <div id="layout"></div>
 <p class="note" id="layout-note"></p></section>
 <section class="card"><h2>集計</h2><div class="stats" id="stats"></div>
-<label class="check"><input type="checkbox" id="exclude-idle" checked> 無操作2分以上の区間を除く</label>
+<label class="check"><input type="checkbox" id="exclude-idle"> 無操作2分以上の区間を除く</label>
 </section>
 <section class="card"><h2>AI向け統計</h2>
 <p class="note">現在の表示条件の統計をJSONで取得できます。URLに <code>?format=json</code> を付けるとJSONだけを表示します。</p>
