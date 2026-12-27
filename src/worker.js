@@ -2486,14 +2486,16 @@ function animateCalScale(target){
  }
  requestAnimationFrame(step);
 }
-var pinchDist=null,pinchScale=null;
+var pinchDist=null,pinchScale=null,pinchMidY=null;
 $("calgrid").addEventListener("touchmove",function(e){
  if(e.touches.length!==2)return;
  e.preventDefault();
  var dx=e.touches[0].clientX-e.touches[1].clientX;
  var dy=e.touches[0].clientY-e.touches[1].clientY;
  var dist=Math.hypot(dx,dy);
- if(pinchDist===null){pinchDist=dist;pinchScale=calScale;return}
+ var midY=(e.touches[0].clientY+e.touches[1].clientY)/2;
+ if(pinchDist===null){pinchDist=dist;pinchScale=calScale;pinchMidY=midY;return}
+ $("calgrid").scrollTop-=midY-pinchMidY;pinchMidY=midY;
  calScale=Math.min(11520,Math.max(10,pinchScale*dist/pinchDist));
  var inner=$("calgrid").lastElementChild;
  if(inner){inner.style.transformOrigin="0 "+($("calgrid").scrollTop+$("calgrid").clientHeight/2)+"px";
@@ -2501,7 +2503,7 @@ $("calgrid").addEventListener("touchmove",function(e){
 },{passive:false});
 $("calgrid").addEventListener("touchend",function(){
  if(pinchDist!==null)renderCalGrid(visible());
- pinchDist=null;pinchScale=null});
+ pinchDist=null;pinchScale=null;pinchMidY=null});
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
  e.preventDefault();
