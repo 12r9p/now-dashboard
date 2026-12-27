@@ -2505,7 +2505,11 @@ $("calgrid").addEventListener("touchend",function(){
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
  e.preventDefault();
+ var grid=$("calgrid"),rect=grid.getBoundingClientRect();
+ var cursorY=e.clientY-rect.top;
+ var oldScale=calScale;
  calScale=Math.min(11520,Math.max(10,calScale*Math.exp(-e.deltaY*0.01)));
+ grid.scrollTop=(grid.scrollTop+cursorY)*(calScale/oldScale)-cursorY;
  if(zoomPending)return;
  zoomPending=true;
  requestAnimationFrame(function(){zoomPending=false;renderCalGrid(state.segs.filter(function(s){return !/carousel|springboard|NanoClock|clock|PosterBoard/.test(s.appId||s.app)}))});
