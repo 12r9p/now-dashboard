@@ -1812,7 +1812,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
 main{padding-bottom:96px}
-#devices{display:none!important}#device-checks{display:flex;gap:14px;overflow-x:auto;white-space:nowrap;padding-bottom:8px;margin-bottom:12px}label.check{margin:0;flex:none}select,input[type=date]{max-width:100%;min-width:0;flex:1 1 130px}.card{overflow:hidden}img{max-width:100%}
+#device-checks{display:flex;gap:14px;overflow-x:auto;white-space:nowrap;padding-bottom:8px;margin-bottom:12px}label.check{margin:0;flex:none}select,input[type=date]{max-width:100%;min-width:0;flex:1 1 130px}.card{overflow:hidden}img{max-width:100%}
 </style>
 </head>
 <body>
@@ -1848,7 +1848,7 @@ main{padding-bottom:96px}
 <button id="next" aria-label="次へ">›</button>
 <button id="today">今日</button>
 </div>
-<div class="chips" id="devices" hidden></div>
+<div class="chips" id="devices"></div>
 <div id="device-checks" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px"></div>
 <div class="page active" data-page="today">
 <section class="card">
