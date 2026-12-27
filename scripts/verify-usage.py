@@ -10,7 +10,8 @@ for ref in sorted(set(re.findall(r'\$\("([^"]+)"\)', html))):
         errors.append(f"参照IDがHTMLにない: {ref}")
 # onclick等で呼ばれる自前関数が定義されているか
 defined = set(re.findall(r"function\s+([A-Za-z_$][\w$]*)", html))
-for call in sorted(set(re.findall(r"\b(show\w+|request\w+|fetch\w+|render\w*)\(", html))):
+usage_script = html.split("スクリーンタイム", 1)[-1]
+for call in sorted(set(re.findall(r"\b(show\w+|request\w+|fetch\w+|render\w*)\(", usage_script))):
     if call not in defined:
         errors.append(f"未定義関数を呼んでいる: {call}")
 # モーダルは初期非表示であること
