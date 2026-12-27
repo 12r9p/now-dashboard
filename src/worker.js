@@ -2331,13 +2331,18 @@ function renderDeviceChecks(){
  var devices=[];state.segs.forEach(function(s){
   if(devices.indexOf(s.device)<0)devices.push(s.device)});
  if(!checkedDevices)checkedDevices=new Set(devices);
+ devices.forEach(function(d){
+  if(!checkedDevices.has(d)&&!window.__uncheckedDevices?.has(d))checkedDevices.add(d)});
  $("device-checks").innerHTML=devices.map(function(d){
   return '<label class="check" style="margin:0"><input type="checkbox" data-device-check="'+esc(d)+'"'
    +(checkedDevices.has(d)?" checked":"")+"> "+esc(d)+"</label>"}).join("");
  document.querySelectorAll("[data-device-check]").forEach(function(cb){
   cb.addEventListener("change",function(){
-   if(cb.checked)checkedDevices.add(cb.dataset.deviceCheck);
-   else checkedDevices.delete(cb.dataset.deviceCheck);
+   window.__uncheckedDevices=window.__uncheckedDevices||new Set();
+   if(cb.checked){checkedDevices.add(cb.dataset.deviceCheck);
+    window.__uncheckedDevices.delete(cb.dataset.deviceCheck)}
+   else{checkedDevices.delete(cb.dataset.deviceCheck);
+    window.__uncheckedDevices.add(cb.dataset.deviceCheck)}
    render();
   })});
 }
