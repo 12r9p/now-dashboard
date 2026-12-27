@@ -2210,6 +2210,10 @@ function iconHtml(a){
  return '<div class="icon" style="background:'+a.color+'">'+esc(displayName(key).charAt(0).toUpperCase())+'</div>';
 }
 function showPage(name){
+ document.querySelectorAll(".segmented,.datenav,.chips,#device-checks").forEach(function(el){
+  if(el.closest(".page"))return;
+  el.style.display=name==="calendar"?"none":"";
+ });
  document.querySelectorAll(".page").forEach(function(pg){
   pg.classList.toggle("active",pg.dataset.page===name)});
  document.querySelectorAll("[data-tab]").forEach(function(b){
@@ -2341,7 +2345,10 @@ function renderDateStrip(){
  document.querySelectorAll("[data-strip]").forEach(function(b){
   b.addEventListener("click",function(){state.date=b.dataset.strip;fetchSegs()})});
  var active=document.querySelector('[data-strip="'+state.date+'"]');
- if(active)active.scrollIntoView({inline:"center",block:"nearest"});
+ if(active){var strip=$("date-strip");
+  strip.scrollLeft=active.getBoundingClientRect().left
+   -strip.getBoundingClientRect().left+strip.scrollLeft
+   -strip.clientWidth/2+active.clientWidth/2;}
 }
 // カレンダーピンチズーム（Ctrl+ホイール／ピンチ）
 var calScale=40;
@@ -2444,6 +2451,9 @@ function renderCalGrid(segs){
   html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*calScale)+'px;height:2px;background:#ff3b30"></div>'
    +'<div style="position:absolute;left:38px;top:'+(nm/60*calScale-5)+'px;width:12px;height:12px;border-radius:50%;background:#ff3b30"></div>'}
  $("calgrid").innerHTML=header+'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
+ var gridEl=$("calgrid");
+ var focusMin=state.date===todayStr()?(new Date()-dayStart)/60000:9*60;
+ gridEl.scrollTop=Math.max(0,focusMin/60*calScale-120);
 }
 function renderAnalysis(allSegs,totalAll){
  var targetSel=$("stats-target"),deviceSel=$("stats-device");
