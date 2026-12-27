@@ -2478,7 +2478,7 @@ function animateCalScale(target){
   var t=Math.min(1,(now-startTime)/220);
   var eased=1-Math.pow(1-t,3);
   var scale=startScale+(target-startScale)*eased;
-  if(inner){inner.style.transformOrigin="top left";
+  if(inner){inner.style.transformOrigin="0 "+(grid.scrollTop+grid.clientHeight/2)+"px";
    inner.style.transform="scaleY("+(scale/startScale)+")"}
   if(t<1)requestAnimationFrame(step);
   else{calScale=target;renderCalGrid(visible());
@@ -2496,7 +2496,7 @@ $("calgrid").addEventListener("touchmove",function(e){
  if(pinchDist===null){pinchDist=dist;pinchScale=calScale;return}
  calScale=Math.min(11520,Math.max(10,pinchScale*dist/pinchDist));
  var inner=$("calgrid").lastElementChild;
- if(inner){inner.style.transformOrigin="top left";
+ if(inner){inner.style.transformOrigin="0 "+($("calgrid").scrollTop+$("calgrid").clientHeight/2)+"px";
   inner.style.transform="scaleY("+(calScale/pinchScale)+")"}
 },{passive:false});
 $("calgrid").addEventListener("touchend",function(){
