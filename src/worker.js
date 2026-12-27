@@ -1854,7 +1854,7 @@ main{padding-bottom:96px}
 <h2 id="total-title">今日の合計</h2>
 <div class="total" id="total">-</div>
 <canvas id="hourly" width="1440" height="480" style="aspect-ratio:3/1"></canvas>
-<p class="note" id="scrub"></p>
+<div id="chart-tip" hidden style="position:fixed;z-index:30;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;pointer-events:none;min-width:180px"></div>
 <div class="legend" id="legend"></div>
 </section>
 <section class="card"><h2>よく使ったアプリ</h2><div id="apps"></div></section>
@@ -2120,15 +2120,32 @@ function render(){
 function drawHourly(segs){
  var canvas=$("hourly"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
  canvas.onpointermove=function(e){
+  if(!window.__chartData)return;
   var rect=canvas.getBoundingClientRect();
-  var x=(e.clientX-rect.left)/rect.width*W;
-  var buckets2=state.mode==="month"?30:state.mode==="week"?7:24;
-  var idx=Math.floor((x-112)/((W-128)/buckets2));
-  if(idx>=0&&idx<buckets2){
-   var label=state.mode==="day"?idx+"時":(idx+1)+"日目";
-   $("scrub").textContent=label;
-  }
+  var x=(e.clientX-rect.left)/rect.width*(W/2);
+  var buckets2=window.__chartData.length;
+  var bw2=((W/2)-64)/buckets2;
+  var idx=Math.floor((x-56)/bw2);
+  var tip=$("chart-tip");
+  if(idx<0||idx>=buckets2){tip.hidden=true;return}
+  var d=window.__chartData[idx];
+  var total=d.reduce(function(a,b){return a+b},0);
+  var date=new Date(window.__chartStart);
+  if(state.mode==="day")date.setHours(idx,0,0,0);
+  else date.setDate(date.getDate()+idx);
+  var title=state.mode==="day"
+   ? (date.getMonth()+1)+"/"+date.getDate()+" "+idx+"時"
+   : (date.getMonth()+1)+"/"+date.getDate()+"（"+"日月火水木金土"[date.getDay()]+"）";
+  var rows=CATEGORIES.map(function(c,ci){
+   return d[ci]>0?'<div style="display:flex;justify-content:space-between;gap:16px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+c.color+';margin-right:6px"></i>'+c.name+'</span><b>'+fmt(d[ci])+'</b></div>':""
+  }).join("");
+  tip.innerHTML='<div style="font-weight:700;margin-bottom:4px">'+title+'</div>'
+   +'<div style="display:flex;justify-content:space-between;gap:16px;margin-bottom:6px"><span>合計</span><b>'+fmt(total)+'</b></div>'+rows;
+  tip.hidden=false;
+  tip.style.left=Math.min(innerWidth-220,e.clientX+14)+"px";
+  tip.style.top=Math.max(8,e.clientY-20)+"px";
  };
+ canvas.onpointerleave=function(){$("chart-tip").hidden=true};
  ctx.setTransform(2,0,0,2,0,0);W=W/2;H=H/2;
  ctx.clearRect(0,0,W,H);
  var buckets=state.mode==="month"?30:state.mode==="week"?7:24;
@@ -2146,6 +2163,7 @@ function drawHourly(segs){
    t=new Date(chunk);
   }
  });
+ window.__chartData=data;window.__chartStart=r.start;
  var max=Math.max(60,Math.max.apply(null,data.map(function(d){return d.reduce(function(a,b){return a+b},0)})));
  var bw=(W-64)/buckets;
  // 縦軸（分）
@@ -2326,6 +2344,7 @@ function renderMonthly(){
   var k=s.start.getFullYear()+"-"+String(s.start.getMonth()+1).padStart(2,"0");
   byMonth[k]=(byMonth[k]||0)+s.sec});
  var entries=Object.entries(byMonth).sort();
+ window.__chartData=data;window.__chartStart=r.start;
  var max=Math.max(60,Math.max.apply(null,entries.map(function(e){return e[1]}).concat([0])));
  var bw=(canvas.width-64)/Math.max(1,entries.length);
  ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
@@ -2617,6 +2636,7 @@ function showAppDetail(name){
  segs.forEach(function(s){hours[s.start.getHours()]+=s.sec});
  var canvas=$("detail-chart"),ctx=canvas.getContext("2d");
  ctx.clearRect(0,0,canvas.width,canvas.height);
+ window.__chartData=data;window.__chartStart=r.start;
  var max=Math.max(60,Math.max.apply(null,hours));
  var bw=(canvas.width-64)/24;
  ctx.strokeStyle="rgba(140,140,145,.35)";ctx.fillStyle="rgba(140,140,145,.95)";
