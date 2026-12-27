@@ -2602,7 +2602,7 @@ function renderCalGrid(segs){
   +'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
  var gridEl=$("calgrid");
  var focusMin=state.date===todayStr()?(new Date()-dayStart)/60000:9*60;
- gridEl.scrollTop=Math.max(0,focusMin/60*calScale-120);
+ if(!window.__calScrolled){gridEl.scrollTop=Math.max(0,focusMin/60*calScale-120);window.__calScrolled=true}
 }
 function renderAnalysis(allSegs,totalAll){
  var targetSel=$("stats-target"),deviceSel=$("stats-device");
