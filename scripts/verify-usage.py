@@ -4,7 +4,7 @@ import pathlib, re, sys
 html = pathlib.Path(sys.argv[1]).read_text()
 errors = []
 # $("id") で参照されるIDがHTMLに存在するか
-ids_in_html = set(re.findall(r'id="([^"]+)"', html))
+ids_in_html = set(re.findall(r'id="([^"]+)"', html)) | set(re.findall(r'\.id\s*=\s*"([^"]+)"', html))
 for ref in sorted(set(re.findall(r'\$\("([^"]+)"\)', html))):
     if ref not in ids_in_html:
         errors.append(f"参照IDがHTMLにない: {ref}")

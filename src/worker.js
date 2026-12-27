@@ -3,8 +3,8 @@ const HTML = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f8f5">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f2f2f7">
 <title>Now Dashboard</title>
 <script>
 (() => {
@@ -18,40 +18,46 @@ const HTML = `<!DOCTYPE html>
     color-scheme: light;
     --s0: 0px; --s8: 8px; --s16: 16px; --s24: 24px; --s32: 32px;
     --s25: 25px; --s50: 50px; --s75: 75px;
-    --bg: #f6f8f5; --panel: #ffffff; --surface: #eaf0eb; --input: #f3f6f3;
-    --line: #7c8d84; --text: #17251e; --muted: #40554a;
-    --accent: #23613a; --accent-soft: #e1f0e2; --on-accent: #ffffff;
-    --warning: #855000; --warning-soft: #fff0d5;
-    --plan: #254d87; --plan-bg: #e5edfb; --plan-line: #5474a5;
-    --fixed: #3e4055; --fixed-bg: #eeeef4; --fixed-line: #79798d;
-    --glow: #d7e6db66; --past: #17251e08; --shadow: 0 8px 32px #17251e12;
+    --bg: #f2f2f7; --panel: #ffffff; --surface: #e9e9ee; --input: #e9e9ee;
+    --line: rgba(60,60,67,.18); --text: #1c1c1e; --muted: #5f5f66;
+    --accent: #007aff; --accent-strong: #005ec2; --accent-text: #005ec2; --record-bg: #1f7a34; --accent-soft: rgba(0,122,255,.12); --on-accent: #ffffff;
+    --recording: #1f7a34; --recording-soft: rgba(52,199,89,.16);
+    --warning: #b25000; --warning-soft: rgba(255,149,0,.16);
+    --plan: #0062cc; --plan-bg: rgba(0,122,255,.13); --plan-line: #007aff;
+    --fixed: #3a3a3c; --fixed-bg: rgba(142,142,147,.14); --fixed-line: #8e8e93;
+    --glow: transparent; --past: rgba(60,60,67,.05); --shadow: 0 1px 3px rgba(0,0,0,.06);
+    --header-bg: rgba(242,242,247,.82);
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #070c10; --panel: #0e171d; --surface: #19272f; --input: #0a1218;
-    --line: #647d89; --text: #f3f8fa; --muted: #c0d1da;
-    --accent: #bdecb5; --accent-soft: #183823; --on-accent: #102016;
-    --warning: #ffd08c; --warning-soft: #382819;
-    --plan: #deebff; --plan-bg: #1b304a; --plan-line: #829fc8;
-    --fixed: #eeedf9; --fixed-bg: #262836; --fixed-line: #9394ac;
-    --glow: #14262e66; --past: #ffffff05; --shadow: 0 8px 32px #00000040;
+    --bg: #000000; --panel: #1c1c1e; --surface: #2c2c2e; --input: #2c2c2e;
+    --line: rgba(84,84,88,.55); --text: #ffffff; --muted: #aeaeb2;
+    --accent: #0a84ff; --accent-strong: #005ec2; --accent-text: #64d2ff; --record-bg: #1f7a34; --accent-soft: rgba(10,132,255,.22); --on-accent: #ffffff;
+    --recording: #30d158; --recording-soft: rgba(48,209,88,.22);
+    --warning: #ff9f0a; --warning-soft: rgba(255,159,10,.2);
+    --plan: #64d2ff; --plan-bg: rgba(10,132,255,.24); --plan-line: #0a84ff;
+    --fixed: #e5e5ea; --fixed-bg: rgba(142,142,147,.24); --fixed-line: #8e8e93;
+    --glow: transparent; --past: rgba(255,255,255,.04); --shadow: none;
+    --header-bg: rgba(0,0,0,.72);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: var(--s0); background: radial-gradient(ellipse at 50% 0%, var(--glow), transparent 65%), var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  body { margin: var(--s0); background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
   button, input, select { font: inherit; }
   button, summary, input { touch-action: manipulation; }
-  button { min-height: 48px; border: 1px solid transparent; border-radius: 12px; padding: var(--s8) var(--s24); font-weight: 700; background: var(--accent); color: var(--on-accent); cursor: pointer; transition: background .15s, border-color .15s; }
-  button:hover:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
+  button { min-height: 48px; border: 1px solid transparent; border-radius: 14px; padding: var(--s8) var(--s24); font-weight: 600; background: var(--accent-strong); color: var(--on-accent); cursor: pointer; transition: background .15s, opacity .15s, transform .1s; }
+  button:hover:not(:disabled) { opacity: .88; }
+  button:active:not(:disabled) { transform: scale(.98); }
   button:disabled { opacity: 1; cursor: not-allowed; border-style: dashed; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   :root { --header-height: 104px; }
-  #app-header { max-width: 920px; margin: var(--s0) auto; padding: var(--s16) var(--s24); display: flex; justify-content: space-between; gap: var(--s16); align-items: center; }
-  .brand { margin-bottom: var(--s8); color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .2em; }
-  #clock { font-size: clamp(24px, 5vw, 32px); line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  #app-header { position: sticky; top: 0; z-index: 20; max-width: 920px; margin: var(--s0) auto; padding: var(--s16) var(--s24); display: flex; justify-content: space-between; gap: var(--s16); align-items: center; background: var(--header-bg); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  .brand { margin-bottom: 2px; color: var(--text); font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .usage-link { display: inline-flex; align-items: center; min-height: 44px; padding: var(--s8) var(--s16); border-radius: 999px; background: var(--surface); color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  #clock { font-size: 17px; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; }
   #date, #account { font-size: 12px; color: var(--muted); }
   #date { margin-top: var(--s8); }
-  #account { text-align: right; padding: var(--s8) var(--s16); border: 1px solid var(--line); border-radius: 24px; background: var(--panel); }
+  #account { text-align: right; padding: var(--s8) var(--s16); border-radius: 999px; background: var(--surface); }
   .header-tools { display: flex; align-items: center; gap: var(--s8); min-width: 0; }
   .theme-control { display: flex; align-items: center; justify-content: space-between; gap: var(--s16); color: var(--muted); }
   #theme-mode { min-height: 44px; max-width: 100%; padding: var(--s8); border: 1px solid var(--line); border-radius: 10px; background: var(--input); color: var(--text); }
@@ -59,22 +65,22 @@ const HTML = `<!DOCTYPE html>
   #pip-note { margin: var(--s8) var(--s0) var(--s0); color: var(--warning); font-size: 12px; }
   main { max-width: 920px; margin: var(--s0) auto; padding: var(--s0) var(--s24) var(--s75); }
   #app { display: grid; gap: var(--s25); }
-  #signin, .focus, .next, .today-section, details { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+  #signin, .focus, .next, .today-section, details { background: var(--panel); border: 0; border-radius: 20px; box-shadow: var(--shadow); }
   #signin { padding: var(--s75) var(--s25); text-align: center; margin-bottom: var(--s25); }
   #signin h1 { margin: var(--s0) var(--s0) var(--s16); font-size: clamp(26px, 6vw, 40px); line-height: 1.5; letter-spacing: -.04em; }
   #signin p { color: var(--muted); margin: var(--s16) var(--s0); }
   #login { margin-top: var(--s16); }
   #login-err { font-size: 14px; }
-  .focus { --state: var(--accent); height: calc(100vh - var(--header-height)); height: calc(100dvh - var(--header-height)); display: flex; flex-direction: column; gap: var(--s16); min-height: 0; overflow-y: auto; text-align: center; padding: var(--s25); border-top: 2px solid var(--line); scrollbar-gutter: stable; }
+  .focus { --state: var(--accent); height: calc(100vh - var(--header-height)); height: calc(100dvh - var(--header-height)); display: flex; flex-direction: column; gap: var(--s16); min-height: 0; overflow-y: auto; text-align: center; padding: var(--s25); scrollbar-gutter: stable; }
   .focus-heading, .focus-controls { flex: 0 0 auto; min-width: 0; }
   .focus-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); margin-bottom: var(--s8); }
-  .focus[data-state="recording"] { border-top-color: var(--accent); }
-  .focus.overtime { --state: var(--warning); border-top-color: var(--warning); }
+  .focus[data-state="recording"] { --state: var(--recording); }
+  .focus.overtime { --state: var(--warning); }
   .eyebrow { display: inline-flex; align-items: center; gap: var(--s8); padding: var(--s8) var(--s16); border-radius: 24px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; margin: var(--s0); }
   .eyebrow::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .focus[data-state="recording"] .eyebrow { background: var(--accent-soft); color: var(--state); }
+  .focus[data-state="recording"] .eyebrow { background: var(--recording-soft); color: var(--state); }
   .focus.overtime .eyebrow { background: var(--warning-soft); color: var(--state); }
-  #focus-title { max-width: 680px; margin: var(--s0) auto; font-size: clamp(24px, 4vmin, 44px); line-height: 1.35; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
+  #focus-title { max-width: 680px; margin: var(--s0) auto; font-size: clamp(24px, 4vmin, 36px); line-height: 1.35; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
   #focus-meta { font-size: 13px; color: var(--muted); margin: var(--s8) var(--s0) var(--s0); overflow-wrap: anywhere; }
   .focus-time { flex: 1 0 120px; min-height: 120px; display: flex; align-items: center; justify-content: center; container-type: size; }
   .timer { position: relative; width: min(100%, 64vmin, 400px); width: min(100cqw, 100cqh, clamp(120px, 64vmin, 400px)); aspect-ratio: 1; margin: var(--s0) auto; container-type: inline-size; }
@@ -92,42 +98,43 @@ const HTML = `<!DOCTYPE html>
   #record-form { max-width: 560px; margin: var(--s0) auto; display: grid; gap: var(--s8); }
   #manual-field { text-align: left; }
   #manual-field label { font-size: 13px; display: block; color: var(--muted); margin-bottom: var(--s8); }
-  input { min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: var(--s8) var(--s16); background: var(--input); color: var(--text); }
+  input { min-width: 0; min-height: 48px; border: 0; border-radius: 12px; padding: var(--s8) var(--s16); background: var(--input); color: var(--text); }
   input::placeholder { color: var(--muted); opacity: 1; }
   #task-name { width: 100%; font-size: 16px; }
   #manual-field .chip-field { margin-top: var(--s8); }
   .chip-field { border: 0; padding: var(--s0); margin: var(--s0); text-align: left; min-width: 0; }
   .chip-field legend { padding: var(--s0); color: var(--muted); font-size: 12px; font-weight: 500; }
   .chips { display: flex; flex-wrap: wrap; gap: var(--s8); margin-top: var(--s8); }
-  .chip { min-height: 44px; padding: var(--s8) var(--s16); border-radius: 10px; border-color: var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 500; }
-  .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .chip { min-height: 44px; padding: var(--s8) var(--s16); border-radius: 999px; border-color: transparent; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500; }
+  .chip[aria-pressed="true"] { border-color: transparent; background: var(--accent-strong); color: #fff; font-weight: 600; }
   .start-options { display: grid; gap: var(--s8); margin-top: var(--s8); }
   .operation-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s8); }
   .field-label { display: flex; align-items: center; gap: var(--s8); color: var(--muted); font-size: 12px; }
   .field-label label { margin-bottom: var(--s0); }
-  #destination-chips { position: relative; flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--s8); }
+  #destination-chips { position: relative; flex-wrap: wrap; }
   #destination-chips .chip { flex: 0 0 auto; }
   #start-chips { margin-top: var(--s0); }
   #start-chips .chip { flex: 1; padding-inline: var(--s8); }
   .time-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s8) var(--s16); }
   .time-row label { font-size: 12px; color: var(--muted); }
   #start-time { flex: 1; max-width: 176px; font-variant-numeric: tabular-nums; }
-  #start-preview { color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #start-preview { color: var(--accent-text); font-size: 12px; font-variant-numeric: tabular-nums; }
   .field-note { font-size: 11px; color: var(--muted); margin: var(--s0); }
   .edit-actions { display: flex; gap: var(--s8); }
-  #goal { max-width: 560px; margin: var(--s0) auto var(--s8); padding: var(--s8) var(--s16); display: flex; align-items: center; justify-content: space-between; gap: var(--s8); background: var(--input); border: 1px solid var(--line); border-radius: 16px; font-variant-numeric: tabular-nums; text-align: left; }
+  #goal { max-width: 560px; margin: var(--s0) auto var(--s8); padding: var(--s8) var(--s16); display: flex; align-items: center; justify-content: space-between; gap: var(--s8); background: var(--input); border: 0; border-radius: 16px; font-variant-numeric: tabular-nums; text-align: left; }
   #goal-time { display: block; font-size: 12px; color: var(--muted); }
   #goal-remaining { display: block; font-size: clamp(16px, 2.5vmin, 24px); font-weight: 600; color: var(--state); overflow-wrap: anywhere; }
   #extend-goal { flex-shrink: 0; }
   #edit-start { justify-self: center; background: transparent; margin: var(--s0); }
-  #record-button { width: 100%; font-size: 18px; min-height: 56px; box-shadow: 0 4px 16px #00000020; }
+  #record-button { width: 100%; font-size: 17px; min-height: 54px; border-radius: 16px; }
+  #record-button:not(.is-recording) { background: var(--record-bg); }
   #record-button.is-recording { color: var(--text); border-color: var(--line); background: var(--surface); }
   #record-button.is-recording:hover:not(:disabled) { border-color: var(--state); }
   #discard-actions { display: grid; justify-items: center; gap: var(--s8); }
   #discard-record { background: transparent; }
   #discard-record[data-confirm="true"] { color: var(--warning); border-color: var(--warning); }
-  #destination { color: var(--warning); font-size: 12px; margin: var(--s8) auto var(--s0); max-width: 560px; overflow-wrap: anywhere; }
-  #feedback { margin: var(--s8) var(--s0) var(--s0); padding: var(--s8) var(--s16); border: 1px solid var(--accent); border-radius: 16px; background: var(--accent-soft); color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+  #destination { color: var(--muted); font-size: 12px; margin: var(--s8) auto var(--s0); max-width: 560px; overflow-wrap: anywhere; }
+  #feedback { margin: var(--s8) var(--s0) var(--s0); padding: var(--s8) var(--s16); border: 0; border-radius: 16px; background: var(--accent-soft); color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
   #feedback:empty { display: none; }
   #feedback[data-kind="error"] { border-color: var(--warning); background: var(--warning-soft); }
   .next { padding: var(--s25); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s24); align-items: baseline; }
@@ -146,37 +153,44 @@ const HTML = `<!DOCTYPE html>
   .ev-info { min-width: 0; overflow-wrap: anywhere; }
   .ev-cal { color: var(--muted); display: block; font-size: 12px; margin-top: var(--s8); }
   .ev-time, .cd { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
-  .cd { color: var(--accent); }
+  .cd { color: var(--accent-text); }
   .empty { color: var(--muted); font-size: 13px; }
   .today-section { padding: var(--s25); }
   .today-section h2 { font-size: 18px; font-weight: 650; margin: var(--s0) var(--s0) var(--s8); }
   .section-note { color: var(--muted); font-size: 12px; margin: var(--s0) var(--s0) var(--s16); }
   #today li { display: block; padding-left: var(--s16); border-left: 2px solid var(--line); }
-  .plan-time { display: block; color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .plan-time { display: block; color: var(--accent-text); font-size: 12px; font-variant-numeric: tabular-nums; }
   .plan-title { display: block; margin-top: var(--s8); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
   .actual { display: block; margin-top: var(--s8); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
   .unrecorded { display: block; margin-top: var(--s8); color: var(--muted); font-size: 12px; }
+  .summary-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s8); }
+  .summary-card { background: var(--panel); border-radius: 16px; padding: var(--s16); box-shadow: var(--shadow); min-width: 0; }
+  .summary-card b { display: block; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .summary-card span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .summary-card[data-kind="fixed"] b{color:#007aff}.summary-card[data-kind="plan"] b{color:#5856d6}.summary-card[data-kind="actual"] b{color:var(--recording)}.summary-card[data-kind="tentative"] b{color:var(--warning)}
   .focus-column, .day-column { display: grid; gap: var(--s25); align-content: start; min-width: 0; }
   .focus-column { display: block; }
-  .timeline-section { min-width: 0; padding: var(--s25); background: var(--panel); border: 1px solid var(--line); border-radius: 24px; }
+  .timeline-section { min-width: 0; padding: var(--s25); background: var(--panel); border: 0; border-radius: 20px; box-shadow: var(--shadow); }
   .section-header { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); margin-bottom: var(--s8); }
   .section-header h2 { margin: var(--s0); font-size: 18px; }
   #selection-note, #plan-status { margin: var(--s8) var(--s0); font-size: 12px; color: var(--warning); }
   #selection-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s8); margin-top: var(--s8); }
   #all-day { display: flex; flex-wrap: wrap; gap: var(--s8); margin-bottom: var(--s16); }
-  .all-day-item { font-size: 12px; padding: var(--s8); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--surface); }
+  .all-day-item { font-size: 12px; padding: var(--s8) var(--s16); border: 0; border-radius: 999px; color: var(--text); background: var(--surface); min-height: 36px; }
   .timeline-head { display: grid; grid-template-columns: var(--s50) repeat(3, minmax(0, 1fr)); gap: var(--s8); font-size: 12px; text-align: center; padding-bottom: var(--s8); }
   #timeline-head { position: sticky; top: 0; background: var(--panel); z-index: 4; padding-top: var(--s8); }
   .timeline-head .plan-heading { color: var(--plan); }
-  .timeline-head .actual-heading { color: var(--accent); }
-  #timeline-scroll { position: relative; max-height: 640px; max-height: min(70svh, 750px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border: 1px solid var(--line); border-radius: 12px; }
+  .timeline-head .actual-heading { color: var(--recording); }
+  #timeline-scroll { position: relative; max-height: 640px; max-height: min(70svh, 750px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border: 0; border-radius: 14px; background: var(--bg); }
   #timeline { position: relative; --hour: 112px; isolation: isolate; }
   .timeline-past { position: absolute; inset: 0 0 auto; background: var(--past); pointer-events: none; }
   .hour-line { position: absolute; left: var(--s0); right: var(--s0); border-top: 1px solid var(--line); pointer-events: none; }
   .hour-label { position: absolute; top: var(--s8); left: var(--s8); font-size: 11px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
   .timeline-lanes { position: absolute; inset: 0 var(--s8) 0 var(--s50); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8); }
   .timeline-lane { position: relative; min-width: 0; border-left: 1px solid var(--line); }
-  .timeline-block { position: absolute; min-height: 48px; min-width: 0; padding: var(--s8); border: 1px solid var(--plan-line); border-radius: 8px; background: var(--plan-bg); color: var(--plan); font-size: 13px; line-height: 1.45; text-align: left; overflow: hidden; overflow-wrap: anywhere; font-weight: 500; }
+  .timeline-block { --cal: #8e8e93; position: absolute; min-height: 48px; min-width: 0; padding: var(--s8); border: 0; border-left: 4px solid var(--cal); border-radius: 8px; background: color-mix(in srgb, var(--cal) 22%, var(--panel)); color: var(--text); font-size: 13px; line-height: 1.45; text-align: left; overflow: hidden; overflow-wrap: anywhere; font-weight: 500; }
+  .timeline-block[data-cal="00"]{--cal:#007aff}.timeline-block[data-cal="01"]{--cal:#af52de}.timeline-block[data-cal="02"]{--cal:#32ade6}.timeline-block[data-cal="03"]{--cal:#007aff}.timeline-block[data-cal="04"]{--cal:#5856d6}.timeline-block[data-cal="05"]{--cal:#ff3b30}.timeline-block[data-cal="06"]{--cal:#34c759}.timeline-block[data-cal="10"],.timeline-block[data-cal="11"],.timeline-block[data-cal="12"]{--cal:#ff9500}.timeline-block[data-cal="20"]{--cal:#ff9500}.timeline-block[data-cal="21"]{--cal:#5856d6}.timeline-block[data-cal="22"]{--cal:#3634a3}.timeline-block[data-cal="23"]{--cal:#ff375f}.timeline-block[data-cal="24"]{--cal:#34c759}.timeline-block[data-cal="26"]{--cal:#8e8e93}.timeline-block[data-cal="27"]{--cal:#0a84ff}.timeline-block[data-cal="28"]{--cal:#bf5af2}.timeline-block[data-cal="29"]{--cal:#ff9f0a}
+  .timeline-block.tentative { border: 1px dashed var(--cal); border-left: 3px dashed var(--cal); background: transparent; color: var(--muted); }
   button.timeline-block { cursor: pointer; }
   .timeline-block span { display: block; }
   .block-time { font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -186,15 +200,15 @@ const HTML = `<!DOCTYPE html>
   .timeline-block.compact .block-time { font-size: 10px; line-height: 1.3; }
   .timeline-block.compact .block-status { display: none; }
   .block-status { margin-top: var(--s8); font-size: 11px; }
-  .timeline-block.fixed { border-style: dashed; background: var(--fixed-bg); border-color: var(--fixed-line); color: var(--fixed); }
-  .timeline-block.actual { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .timeline-block.fixed { }
+  .timeline-block.actual { background: color-mix(in srgb, var(--cal) 28%, var(--panel)); }
   .timeline-block.past { opacity: 1; }
-  .timeline-block.current { border-width: 2px; border-color: var(--accent); }
-  .timeline-block.missed { border-color: var(--warning); border-style: dashed; }
+  .timeline-block.current { box-shadow: inset 0 0 0 2px var(--cal); }
+  .timeline-block.missed { border: 1px dashed var(--warning); border-left: 3px dashed var(--warning); background: var(--warning-soft); }
   .timeline-block[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; z-index: 2; }
   .timeline-block:disabled { opacity: 1; }
-  #now-line { position: absolute; left: var(--s0); right: var(--s0); height: 2px; background: var(--warning); pointer-events: none; z-index: 3; }
-  #now-label { position: absolute; left: var(--s0); bottom: 2px; padding: var(--s0) var(--s8); background: var(--warning-soft); color: var(--warning); font-size: 11px; font-variant-numeric: tabular-nums; }
+  #now-line { position: absolute; left: var(--s0); right: var(--s0); height: 2px; background: #d70015; pointer-events: none; z-index: 3; }
+  #now-label { position: absolute; left: var(--s0); bottom: 2px; padding: var(--s0) var(--s8); border-radius: 999px; background: #d70015; color: #fff; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
   #timeline-empty { color: var(--muted); font-size: 13px; }
   .plan-pick { display: block; width: 100%; padding: var(--s8) var(--s0); background: transparent; color: var(--text); text-align: left; font-size: 16px; overflow-wrap: anywhere; }
   .plan-pick:disabled { opacity: 1; }
@@ -240,7 +254,7 @@ const HTML = `<!DOCTYPE html>
     .pip-timer { font-size: clamp(12px, 14vh, 20px); }
   }
   .pip-source-video { position: fixed; width: 1px; height: 1px; left: -8px; bottom: 0; pointer-events: none; }
-  .icon-button, .help-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: var(--s8); border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 12px; }
+  .icon-button, .help-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: var(--s8); border: 0; background: var(--surface); color: var(--muted); border-radius: 999px; }
   .icon-button svg { width: 24px; height: 24px; }
   .help-button { border-color: transparent; border-radius: 50%; font-size: 14px; background: transparent; }
   .help-button::before { content: "?"; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; line-height: 18px; text-align: center; }
@@ -275,8 +289,8 @@ const HTML = `<!DOCTYPE html>
   }
   @media (max-width: 699px) {
     #app, .focus-column, .day-column { gap: var(--s16); }
-    .timeline-section { padding: var(--s16) var(--s8); border-radius: 20px; }
-    .timeline-section > .section-note, .timeline-section > .section-header, #all-day, #plan-status { margin-inline: var(--s8); }
+    .timeline-section { padding: var(--s16); border-radius: 20px; }
+    .timeline-section > .section-note, .timeline-section > .section-header, #all-day, #plan-status { margin-inline: var(--s0); }
     .timeline-head { grid-template-columns: var(--s32) repeat(3, minmax(0, 1fr)); gap: var(--s8); }
     .timeline-lanes { left: var(--s32); }
     .hour-label { left: var(--s0); font-size: 10px; }
@@ -288,7 +302,9 @@ const HTML = `<!DOCTYPE html>
   @media (max-width: 699px) {
     #app-header { padding: var(--s8) var(--s16); }
     #account { max-width: 144px; padding: var(--s8); font-size: 11px; }
-    #date { max-width: 176px; font-size: 11px; }
+    #date { max-width: 176px; font-size: 11px; white-space: nowrap; }
+    #account { display: none; }
+    .brand { font-size: 28px; }
     main { padding: var(--s0) var(--s16) var(--s50); }
     .focus { padding: var(--s16); border-radius: 20px; }
     .eyebrow { padding-inline: var(--s8); font-size: 11px; }
@@ -311,8 +327,9 @@ const HTML = `<!DOCTYPE html>
 </head>
 <body>
 <header id="app-header">
-  <div><div class="brand">NOW</div><div id="clock">--:--:--</div><div id="date"></div></div>
+  <div><div class="brand">Now</div><div id="clock">--:--:--</div><div id="date"></div></div>
   <div class="header-tools">
+    <a class="usage-link" href="/usage">スクリーンタイム</a>
     <div id="account">Google Calendar</div>
     <button id="open-settings" class="icon-button" type="button" aria-label="設定を開く" aria-haspopup="dialog" aria-controls="settings-panel" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.6 2.4-2.1 1.2L4 6l-2 3.5 1.8 1.7v2.4L2 15.3l2 3.5 2.3-.6 2.1 1.2L9 22h4l.6-2.6 2.1-1.2 2.3.6 2-3.5-1.8-1.7v-2.4L20 9.5 18 6l-2.3.6-2.1-1.2L13 3Z" transform="translate(1 -1)"/><circle cx="12" cy="11.5" r="3"/></svg>
@@ -427,22 +444,35 @@ const HTML = `<!DOCTYPE html>
       <h2 id="next-heading">次の予定</h2>
       <div><div id="next-title">—</div><div id="next-meta"></div></div>
     </section>
+    <div class="summary-strip" aria-label="今日のカレンダー内訳">
+      <div class="summary-card" data-kind="fixed"><b id="summary-fixed">–</b><span>確定<br>00番台</span></div>
+      <div class="summary-card" data-kind="plan"><b id="summary-plan">–</b><span>計画<br>03</span></div>
+      <div class="summary-card" data-kind="actual"><b id="summary-actual">–</b><span>実績<br>20番台</span></div>
+      <div class="summary-card" data-kind="tentative"><b id="summary-tentative">–</b><span>仮置き<br>10番台</span></div>
+    </div>
     <section class="timeline-section" aria-labelledby="timeline-heading">
       <div class="section-header"><div class="section-title"><h2 id="timeline-heading">今日の時間</h2><button class="help-button" type="button" data-help="timeline" aria-label="今日の時間について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div><button id="jump-now" class="chip" type="button">現在へ</button></div>
       <p id="plan-status" role="status" hidden></p>
       <div id="all-day" aria-label="終日の予定" hidden></div>
       <p id="timeline-empty" hidden></p>
       <div id="timeline-scroll" tabindex="0" role="region" aria-label="今日のタイムライン。上下にスクロールできます">
-        <div id="timeline-head" class="timeline-head" aria-hidden="true"><span>時刻</span><span>固定予定</span><span class="plan-heading">計画</span><span class="actual-heading">実績</span></div>
+        <div id="timeline-head" class="timeline-head" aria-hidden="true"><span>時刻</span><span>確定・移動</span><span class="plan-heading">計画 03</span><span class="actual-heading">実績 20番台</span></div>
         <div id="timeline"></div>
       </div>
     </section>
     <section class="today-section" aria-labelledby="today-heading">
-      <div class="section-header"><div class="section-title"><h2 id="today-heading">今日</h2><button class="help-button" type="button" data-help="today" aria-label="計画と実績の対応について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div></div>
+      <div class="section-header"><div class="section-title"><h2 id="today-heading">今日の計画と実績</h2><button class="help-button" type="button" data-help="today" aria-label="計画と実績の対応について" aria-controls="help-popover" aria-expanded="false" aria-haspopup="dialog"></button></div></div>
       <ul id="today"></ul>
     </section>
+    <details id="tentative-details">
+      <summary>仮置き・未確定（10番台／？）</summary>
+      <div class="detail-body">
+        <p class="section-note">確定していないため、今やること・次の予定・締切には入れていません。</p>
+        <ul id="tentative"></ul>
+      </div>
+    </details>
     <details id="more">
-      <summary>締切カウントダウン</summary>
+      <summary>締切・確定予定（00・01・05）</summary>
       <div class="detail-body">
         <ul id="deadlines"></ul>
       </div>
@@ -465,13 +495,24 @@ const HTML = `<!DOCTYPE html>
 const CLIENT_ID = "895547311605-7r13sp5mocs4pa9t2hjsigvn89k9hu6s.apps.googleusercontent.com";
 // calendar.eventsで予定を読み書きし、既存の名前による検索には一覧の読み取り権限を使う。
 const SCOPE = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
+// 2026-12-21再設計: 00番台=予定 / 10番台=仮置き・状態 / 20番台=記録 / 90=アーカイブ
 const PLAN_CALS = ["03 Time Blocking"];
-const DEADLINE_CALS = ["00 Events", "05 College Tests"];
-const ALL_CALS = ["00 Events", "02 Transit", "03 Time Blocking", "04 Classes", "05 College Tests"];
-const RECORD_CALS = ["21 Study_time", "22 Sleep_Duration", "23 Physical_Activity", "24 Habits", "26 other_activity"];
-const DEFAULT_RECORD_CAL = "26 other_activity";
+const FIXED_CALS = ["00 Events", "01 Work", "02 Transit", "04 Classes", "05 College Tests", "06 Daily Routine"];
+const MUST_CALS = ["00 Events", "01 Work", "04 Classes", "05 College Tests"];
+const DEADLINE_CALS = ["00 Events", "01 Work", "05 College Tests"];
+const ALL_CALS = [...FIXED_CALS, ...PLAN_CALS];
+const TENTATIVE_CALS = ["10 Event Windows", "11 Floating Schedules", "12 Untimed Events"];
+// 実績として読む20番台。25 Screen Timeは件数が多く /usage で見るため除外する。
+const RECORD_CALS = ["20 Log Inbox", "21 Study_time", "22 Sleep_Duration", "23 Physical_Activity", "24 Life", "26 other_activity", "27 Project Work", "28 Meetings & Activities", "29 Leisure"];
+// 手動で選べる記録先。22・23・25は自動記録のため選ばせない。既定は単一窓口の20。
+const DESTINATION_CALS = ["20 Log Inbox", "21 Study_time", "24 Life", "26 other_activity", "27 Project Work", "28 Meetings & Activities", "29 Leisure"];
+const DEFAULT_RECORD_CAL = "20 Log Inbox";
+const CAL_LABEL = { "00 Events": "00 予定", "01 Work": "01 仕事", "02 Transit": "02 移動", "03 Time Blocking": "03 計画", "04 Classes": "04 授業", "05 College Tests": "05 試験", "06 Daily Routine": "06 ルーティン", "10 Event Windows": "10 候補枠", "11 Floating Schedules": "11 浮動予定", "12 Untimed Events": "12 時刻未定", "20 Log Inbox": "20 受信箱", "21 Study_time": "21 勉強", "22 Sleep_Duration": "22 睡眠", "23 Physical_Activity": "23 運動", "24 Life": "24 生活", "24 Habits": "24 生活", "25 Screen Time": "25 スクリーンタイム", "26 other_activity": "26 その他", "27 Project Work": "27 プロジェクト", "28 Meetings & Activities": "28 会議・活動", "29 Leisure": "29 余暇" };
+const calLabel = name => CAL_LABEL[name] || name;
+const calCode = name => (String(name).match(/^\\d+/) || [""])[0];
+const isTentative = event => TENTATIVE_CALS.includes(event.cal) || /[？?]/.test(event.title);
 const STORAGE_KEY = "now-dashboard.active-record.v1";
-const DESTINATION_KEY = "now-dashboard.record-calendar.v1";
+const DESTINATION_KEY = "now-dashboard.record-calendar.v2";
 const $ = id => document.getElementById(id);
 let tokenClient = null, accessToken = null;
 let eventsCache = [], eventsLoaded = false, loading = false, busy = false;
@@ -499,14 +540,14 @@ if (typeof ResizeObserver === "function") {
 }
 
 const HELP = {
-  signin: ["Google連携", "Google Calendarから予定を読み込み、着手・終了した時間を記録します。保存先は着手前にも記録中にも選べます。"],
+  signin: ["Google連携", "00番台の予定と03の計画を読み込み、着手・終了した時間を20番台へ記録します。既定の記録先は20 Log Inboxで、翌朝21〜29へ仕分けされます。保存先は着手前にも記録中にも選べます。"],
   focus: ["集中ビュー", "着手前は予定終了までの残り時間、着手後は開始からの経過時間を表示します。リングは開始から目標終了までの進み具合です。目標を過ぎると超過時間を表示します。"],
   pip: ["PiP", "今やることを小さな最前面ウィンドウに表示します。映像PiPは表示専用です。操作は本体で行ってください。"],
   duration: ["所要時間", "目標を設定したいときに選びます。選択済みの時間をもう一度押すと解除します。記録中は「+10分」で目標終了を延ばせます。"],
   start: ["開始時刻", "「今」や数分前を選ぶか、時刻を入力できます。入力時刻が現在より先の場合は、前日の開始として扱います。日付を確認してください。記録中も開始時刻を修正できます。"],
   retro: ["後追い記録", "過去の計画は、計画の開始・終了時刻を初期値にします。実際の時刻に直し、着手 → 終了でその区間を保存します。今から取り組む場合は、開始時刻の「今」を選んでください。"],
-  timeline: ["今日の時間", "固定予定・計画・実績を同じ時間軸で比較します。計画を押すと着手対象に選べます。破線の計画は終了済み・未着手です。過去の計画は後追い記録、未来の計画は先行着手ができます。"],
-  today: ["計画と実績", "元の計画IDに紐づく実績を表示します。計画情報のない古い記録は、時刻の重なりから推定し「時間重複」と表示します。"]
+  timeline: ["今日の時間", "00番台の確定・移動・授業・ルーティン、03の計画、20番台の実績を同じ時間軸で比較します。計画を押すと着手対象に選べます。破線は仮置き・未確定（10番台／「？」）か、終了済み・未着手の計画です。25 Screen Timeはスクリーンタイム画面で見ます。"],
+  today: ["計画と実績", "03の計画に紐づく20番台の実績を表示します。計画情報のない古い記録は、時刻の重なりから推定し「時間重複」と表示します。"]
 };
 let helpButton = null;
 function closeHelp(restoreFocus = false) {
@@ -828,13 +869,14 @@ function fmtDay(d) {
   return (d.getMonth() + 1) + "/" + d.getDate() + "(" + "日月火水木金土"[d.getDay()] + ")";
 }
 function eventMeta(event) {
-  return fmtDay(event.start) + " " + (event.allDay ? "終日" : fmtTime(event.start) + "〜" + fmtTime(event.end)) + " · " + event.cal;
+  return fmtDay(event.start) + " " + (event.allDay ? "終日" : fmtTime(event.start) + "〜" + fmtTime(event.end)) + " · " + calLabel(event.cal);
 }
 function selectEvents(now) {
-  const ongoing = eventsCache.filter(e => !e.allDay && e.start <= now && now < e.end);
-  const current = ongoing.find(e => PLAN_CALS.includes(e.cal)) || ongoing.find(e => !e.allDay) || ongoing[0];
+  const ongoing = eventsCache.filter(e => !e.allDay && !isTentative(e) && e.start <= now && now < e.end);
+  // 移動(02)・ルーティン(06)に03を重ねる運用があるため計画を優先し、次に必須の確定予定を見る。
+  const current = ongoing.find(e => PLAN_CALS.includes(e.cal)) || ongoing.find(e => MUST_CALS.includes(e.cal)) || ongoing[0];
   const recordSource = activeRecord && (activeRecord.source || sourceFromEvent({ description: activeRecord.description }));
-  const next = eventsCache.find(e => !e.allDay && e.start > now && !(recordSource && matchesPlan({ source: recordSource }, e)));
+  const next = eventsCache.find(e => !e.allDay && !isTentative(e) && e.start > now && !(recordSource && matchesPlan({ source: recordSource }, e)));
   if (selectionDay && selectionDay !== now.toDateString() && !activeRecord) {
     selectedPlan = null; manualMode = false; retrospectiveEnd = null; selectionDay = ""; startChoice = { offset: 0, at: null };
   }
@@ -927,7 +969,8 @@ function chooseDestination(primary = null) {
 function restoreDestination() {
   try {
     const saved = localStorage.getItem(DESTINATION_KEY);
-    selectedCalendar = RECORD_CALS.includes(saved) ? saved : DEFAULT_RECORD_CAL;
+    const normalized = saved === "24 Habits" ? "24 Life" : saved;
+    selectedCalendar = DESTINATION_CALS.includes(normalized) ? normalized : DEFAULT_RECORD_CAL;
   } catch { selectedCalendar = DEFAULT_RECORD_CAL; }
 }
 async function calendarEvents(cal, from, to, dashboardOnly = false) {
@@ -955,16 +998,23 @@ async function loadEvents() {
     from.setHours(0, 0, 0, 0);
     const to = new Date(from); to.setDate(to.getDate() + 60);
     const dayEnd = new Date(from); dayEnd.setDate(dayEnd.getDate() + 1);
-    const available = RECORD_CALS.map(name => calendars.find(c => c.summary === name && writable(c)))
+    const available = DESTINATION_CALS.map(name => calendars.find(c => c.summary === name && writable(c)))
       .filter(Boolean).map(c => ({ id: c.id, name: c.summary, fallback: false }));
     const readableRecords = calendars.filter(c => RECORD_CALS.includes(c.summary) && ["owner", "writer", "reader"].includes(c.accessRole));
     // フォールバック先は、このアプリで作成した記録だけを実績として読む。
     if (!available.length && primary && !readableRecords.some(c => c.id === primary.id)) readableRecords.push(primary);
     const [batches, actualBatches] = await Promise.all([
-      Promise.all(ALL_CALS.map(name => {
-        const cal = calendars.find(c => c.summary === name);
-        return cal ? calendarEvents(cal, from, to) : [];
-      })),
+      Promise.all([
+        ...ALL_CALS.map(name => {
+          const cal = calendars.find(c => c.summary === name);
+          return cal ? calendarEvents(cal, from, to) : [];
+        }),
+        // 仮置きは今日分だけ。今・次・締切には入れず、別枠とタイムラインの破線で示す。
+        ...TENTATIVE_CALS.map(name => {
+          const cal = calendars.find(c => c.summary === name);
+          return cal ? calendarEvents(cal, from, dayEnd) : [];
+        })
+      ]),
       Promise.all(readableRecords.map(cal => calendarEvents(cal, from, dayEnd, !RECORD_CALS.includes(cal.summary))))
     ]);
     recordCalendars = available;
@@ -983,13 +1033,13 @@ function errorText(err) {
   if (err.name === "AbortError" || err instanceof TypeError) return "通信を確認して再試行してください。";
   return err.message || "もう一度お試しください。";
 }
-function updateList(id, events, now, deadlines = false) {
+function updateList(id, events, now, deadlines = false, emptyText = null) {
   const nodes = events.map(event => {
     const li = document.createElement("li"), info = document.createElement("span");
     info.className = "ev-info";
     const title = document.createElement("span"), cal = document.createElement("span"), time = document.createElement("span");
     title.textContent = event.title;
-    cal.className = "ev-cal"; cal.textContent = event.cal;
+    cal.className = "ev-cal"; cal.textContent = calLabel(event.cal) + (isTentative(event) ? " · 未確定" : "");
     info.append(title, cal);
     time.className = deadlines ? "cd" : "ev-time";
     if (deadlines) { time.dataset.start = +event.start; time.textContent = fmtCountdown(event.start - now); }
@@ -999,7 +1049,7 @@ function updateList(id, events, now, deadlines = false) {
   });
   if (!nodes.length) {
     const li = document.createElement("li"); li.className = "empty";
-    li.textContent = deadlines ? "直近の締切はありません" : "今日の予定は終わりました";
+    li.textContent = emptyText || (deadlines ? "直近の締切・確定予定はありません" : "今日の予定は終わりました");
     nodes.push(li);
   }
   $(id).replaceChildren(...nodes);
@@ -1051,7 +1101,7 @@ function updateTimeline(dayEvents, plans, actuals, now, dayStart, dayEnd) {
     $("all-day").replaceChildren(...allDay.map(event => {
       const item = document.createElement(PLAN_CALS.includes(event.cal) ? "button" : "span");
       item.className = "all-day-item";
-      item.textContent = "終日 · " + event.title + " · " + event.cal;
+      item.textContent = "終日 · " + event.title + " · " + calLabel(event.cal);
       if (item.tagName === "BUTTON") {
         item.type = "button"; item.disabled = busy || !!activeRecord || storageBroken;
         item.addEventListener("click", () => selectPlan(event));
@@ -1074,13 +1124,14 @@ function updateTimeline(dayEvents, plans, actuals, now, dayStart, dayEnd) {
     let largestColumns = 1;
     laneEvents.forEach((events, laneIndex) => {
       const lane = document.createElement("div"); lane.className = "timeline-lane";
-      lane.setAttribute("aria-label", ["固定予定", "計画", "実績"][laneIndex]);
+      lane.setAttribute("aria-label", ["確定・移動", "計画", "実績"][laneIndex]);
       packLane(events, timelineRange).forEach(item => {
         largestColumns = Math.max(largestColumns, item.columns);
         const event = item.event, isPlan = laneIndex === 1;
         const block = document.createElement(isPlan ? "button" : "div");
-        const state = isPlan ? planState(event, actuals, now) : event.recording ? "記録中" : laneIndex === 0 ? event.cal : "実績";
-        block.className = "timeline-block " + ["fixed", "plan", "actual"][laneIndex] + (item.height < 80 ? " compact" : "") +
+        const state = isPlan ? planState(event, actuals, now) : event.recording ? "記録中" : laneIndex === 0 ? calLabel(event.cal) + (isTentative(event) ? " · 未確定" : "") : calLabel(event.cal);
+        block.dataset.cal = calCode(event.cal);
+        block.className = "timeline-block " + ["fixed", "plan", "actual"][laneIndex] + (isTentative(event) ? " tentative" : "") + (item.height < 80 ? " compact" : "") +
           (event.end <= now && !event.recording ? " past" : event.start <= now && now < event.end || event.recording ? " current" : "") +
           (state === "未着手・計画終了済み" ? " missed" : "");
         block.style.top = item.top + "px"; block.style.height = item.height + "px";
@@ -1092,7 +1143,7 @@ function updateTimeline(dayEvents, plans, actuals, now, dayStart, dayEnd) {
         status.className = "block-status"; status.textContent = state;
         const matched = laneIndex === 2 ? plans.filter(plan => matchesPlan(event, plan)) : [];
         const description = event.title + " · " + time.textContent + " · " + state +
-          (laneIndex === 2 ? " · " + event.cal + (matched.length ? " · 対応計画: " + matched.map(plan => plan.title).join("、") : " · 対応する今日の計画なし") : "");
+          (laneIndex === 2 ? " · " + calLabel(event.cal) + (matched.length ? " · 対応計画: " + matched.map(plan => plan.title).join("、") : " · 対応する今日の計画なし") : "");
         block.title = description; block.setAttribute("aria-label", description);
         if (isPlan) {
           block.type = "button"; block.dataset.planKey = event.calendarId + "/" + event.id;
@@ -1108,7 +1159,7 @@ function updateTimeline(dayEvents, plans, actuals, now, dayStart, dayEnd) {
     const nowLine = document.createElement("div"), nowLabel = document.createElement("span");
     nowLine.id = "now-line"; nowLabel.id = "now-label"; nowLine.append(nowLabel); content.append(nowLine);
     // 重複時は列幅を確保。横スクロールでも見出しは同じ幅で追従する。
-    const minWidth = largestColumns > 1 ? 50 + largestColumns * 64 * 3 + 32 : 0;
+    const minWidth = 0; void largestColumns;
     $("timeline").style.minWidth = minWidth + "px";
     $("timeline-head").style.minWidth = minWidth + "px";
     $("timeline").style.height = (to - from) * 112 + 48 + "px";
@@ -1139,7 +1190,7 @@ function updateToday(plans, actuals, now) {
     overlaps.forEach(actual => {
       const line = document.createElement("span"); line.className = "actual";
       line.textContent = "実績 " + fmtTime(actual.start) + "〜" + fmtTime(actual.end) +
-        (actual.recording ? "（記録中）" : "") + " · " + actual.title + " · " + actual.cal + (actual.source ? " · 計画に紐づく記録" : " · 時間重複（推定）");
+        (actual.recording ? "（記録中）" : "") + " · " + actual.title + " · " + calLabel(actual.cal) + (actual.source ? " · 計画に紐づく記録" : " · 時間重複（推定）");
       li.append(line);
     });
     return li;
@@ -1152,7 +1203,7 @@ function updateToday(plans, actuals, now) {
   actuals.filter(actual => !plans.some(plan => matchesPlan(actual, plan))).forEach(actual => {
     const li = document.createElement("li"), title = document.createElement("span"), line = document.createElement("span");
     title.className = "plan-title"; title.textContent = actual.title;
-    line.className = "actual"; line.textContent = "実績 " + fmtTime(actual.start) + "〜" + fmtTime(actual.end) + " · " + actual.cal +
+    line.className = "actual"; line.textContent = "実績 " + fmtTime(actual.start) + "〜" + fmtTime(actual.end) + " · " + calLabel(actual.cal) +
       (actual.recording ? " · 記録中" : "") + (actual.source && !actual.source.unplanned ? " · 元の予定は今日の計画外" : " · 対応する計画なし");
     li.append(title, line); nodes.push(li);
   });
@@ -1174,7 +1225,7 @@ function renderDestinations(record) {
   $("destination-legend").textContent = record ? "終了時の保存先" : "記録先";
   const nodes = calendars.map(cal => {
     const button = document.createElement("button");
-    button.type = "button"; button.className = "chip"; button.textContent = cal.name;
+    button.type = "button"; button.className = "chip"; button.textContent = calLabel(cal.name); button.title = cal.name;
     button.setAttribute("aria-pressed", String(!!selected && cal.id === selected.id));
     button.disabled = busy || storageBroken || !!(record && record.stopAt);
     button.addEventListener("click", async () => {
@@ -1313,7 +1364,7 @@ function render() {
   $("discard-record").dataset.confirm = String(!!discardConfirmation);
   $("discard-help").hidden = !discardConfirmation;
   const dest = record ? recordDestination(record) : destination;
-  $("destination").textContent = dest ? (record && dest.id !== record.calendarId ? "終了時の移動先 · " + dest.name : dest.fallback ? "プライマリに記録 · " + dest.name : "") : eventsLoaded ? "書き込み可能な記録先がありません" : "";
+  $("destination").textContent = dest ? (record && dest.id !== record.calendarId ? "終了時の移動先 · " + calLabel(dest.name) : dest.fallback ? "プライマリに記録 · " + calLabel(dest.name) : dest.name === DEFAULT_RECORD_CAL ? "20 Log Inboxへ記録し、翌朝21〜29へ仕分けされます" : "") : eventsLoaded ? "書き込み可能な記録先がありません" : "";
   renderDestinations(record);
   $("next-title").textContent = next ? next.title : eventsLoaded ? "この先の予定はありません" : "確認中…";
   $("next-meta").textContent = next ? eventMeta(next) + " · あと " + fmtCountdown(next.start - now) +
@@ -1321,7 +1372,7 @@ function render() {
   // 毎秒の更新で入力欄やdetailsを作り直さない。補助リストは内容が変わる時だけ更新。
   const startOfDay = new Date(now); startOfDay.setHours(0, 0, 0, 0);
   const endOfDay = new Date(startOfDay); endOfDay.setDate(endOfDay.getDate() + 1);
-  const deadlines = eventsCache.filter(e => DEADLINE_CALS.includes(e.cal) && e.end > now).slice(0, 10);
+  const deadlines = eventsCache.filter(e => DEADLINE_CALS.includes(e.cal) && !isTentative(e) && e.end > now).slice(0, 10);
   const dayEvents = eventsCache.filter(e => e.start < endOfDay && e.end > startOfDay);
   const today = dayEvents.filter(e => PLAN_CALS.includes(e.cal));
   const actuals = recordsCache.filter(e => e.start < endOfDay && e.end > startOfDay &&
@@ -1332,13 +1383,18 @@ function render() {
       source: record.source || sourceFromEvent({ description: record.description }) });
   }
   actuals.sort((a, b) => a.start - b.start);
+  const tentative = dayEvents.filter(isTentative);
+  $("summary-fixed").textContent = eventsLoaded ? String(dayEvents.filter(e => FIXED_CALS.includes(e.cal) && !isTentative(e)).length) : "–";
+  $("summary-plan").textContent = eventsLoaded ? String(today.length) : "–";
+  $("summary-actual").textContent = eventsLoaded ? String(actuals.length) : "–";
+  $("summary-tentative").textContent = eventsLoaded ? String(tentative.length) : "–";
   const missed = today.filter(plan => !plan.allDay && planState(plan, actuals, now) === "未着手・計画終了済み");
   $("plan-status").hidden = !missed.length;
   $("plan-status").textContent = "計画終了・未着手 " + missed.length + "件";
-  const key = JSON.stringify([eventsLoaded, deadlines, today, busy, !!record, storageBroken, Math.floor(+now / 60000), actuals.map(e => ({ ...e, end: e.recording ? Math.floor(+e.end / 60000) : +e.end }))]);
+  const key = JSON.stringify([eventsLoaded, deadlines, today, tentative, busy, !!record, storageBroken, Math.floor(+now / 60000), actuals.map(e => ({ ...e, end: e.recording ? Math.floor(+e.end / 60000) : +e.end }))]);
   if (key !== detailsKey) {
     detailsKey = key;
-    updateList("deadlines", deadlines, now, true); updateToday(today, actuals, now);
+    updateList("deadlines", deadlines, now, true); updateList("tentative", tentative, now, false, "今日の仮置き・未確定はありません"); updateToday(today, actuals, now);
   }
   updateTimeline(dayEvents, today, actuals, now, startOfDay, endOfDay);
   document.querySelectorAll(".cd").forEach(el => { el.textContent = fmtCountdown(Number(el.dataset.start) - now); });
@@ -1649,7 +1705,7 @@ function initAuth() {
     callback: async resp => {
       if (resp.error || !resp.access_token) { showAuthError("サインインに失敗しました。もう一度お試しください。"); return; }
       accessToken = resp.access_token;
-      $("account").textContent = "Google Calendar · 連携中";
+      $("account").textContent = "連携中";
       $("login-err").textContent = "";
       $("signin").hidden = true; $("app").hidden = false;
       render();
@@ -1687,25 +1743,26 @@ const USAGE_HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>スクリーンタイム</title>
+<meta name="theme-color" content="#f2f2f7">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#8a8a8e;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#98989f;--line:#38383a;--accent:#0a84ff;--seg:#2c2c2e;--seg-on:#636366}}
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#aeaeb2;--line:#38383a;--accent:#0a84ff;--seg:#2c2c2e;--seg-on:#636366}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:16px}
 .card h2{font-size:17px;font-weight:600;margin:0 0 4px}
 .card .note{color:var(--muted);font-size:12px;margin:8px 0 0}
 .segmented{display:flex;background:var(--seg);border-radius:10px;padding:2px;margin-bottom:12px}
-.segmented button{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:500;padding:7px 0;border-radius:8px;cursor:pointer;min-height:36px}
+.segmented button{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:500;padding:7px 0;border-radius:8px;cursor:pointer;min-height:44px}
 .segmented button[aria-pressed="true"]{background:var(--seg-on);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:600}
 .datenav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.datenav button{border:0;background:var(--seg);color:var(--accent);font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px}
-.datenav input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
+.datenav button{border:0;background:var(--seg);color:var(--accent);font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
+.datenav input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.chips button{border:0;background:var(--seg);color:var(--text);font:inherit;font-size:13px;font-weight:500;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
+.chips button{border:0;background:var(--seg);color:var(--text);font:inherit;font-size:13px;font-weight:500;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:44px}
 .chips button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
 .total{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .total small{font-size:17px;font-weight:600;color:var(--muted)}
@@ -1738,6 +1795,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 </head>
 <body>
 <main>
+<p style="margin:0"><a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--seg);color:var(--accent);font-weight:600;text-decoration:none">‹ Now</a></p>
 <h1>スクリーンタイム</h1>
 <p class="sub" id="status">読み込み中…</p>
 <div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50">
@@ -1933,7 +1991,7 @@ function render(){
  var segs=visible();
  var total=segs.reduce(function(a,s){return a+s.sec},0);
  $("total-title").textContent=state.mode==="week"?"今週の合計":(state.date===todayStr()?"今日の合計":state.date+" の合計");
- $("total").innerHTML=fmt(total).replace(/(\d+)(時間|分|秒)/g,"$1<small>$2</small>");
+ $("total").innerHTML=fmt(total).replace(/(\\d+)(時間|分|秒)/g,"$1<small>$2</small>");
  var lastByDevice={};state.segs.forEach(function(sg){
   if(!lastByDevice[sg.device]||sg.end>lastByDevice[sg.device])lastByDevice[sg.device]=sg.end});
  var stale=Object.keys(lastByDevice).filter(function(d){
