@@ -2236,7 +2236,7 @@ function displayName(key){
 var iconCache={};
 try{iconCache=JSON.parse(localStorage.getItem("app-icons")||"{}")}catch(e){}
 var ICON_URLS={
-"Muse":"https://cdn.simpleicons.org/anthropic","Ghostty":"https://cdn.simpleicons.org/ghostty",
+"Muse":"https://cdn.simpleicons.org/meta","Ghostty":"https://cdn.simpleicons.org/ghostty",
 "Discord":"https://cdn.simpleicons.org/discord","Instagram":"https://cdn.simpleicons.org/instagram",
 "X":"https://cdn.simpleicons.org/x","LINE":"https://cdn.simpleicons.org/line",
 "Finder":"https://cdn.simpleicons.org/finder","Safari":"https://cdn.simpleicons.org/safari",
