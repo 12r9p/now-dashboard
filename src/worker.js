@@ -2615,7 +2615,7 @@ function renderCalGrid(segs){
   html+='<div data-cal-tip="'+esc(displayName(s.domain||s.app)+"|"+s.device+"|"
    +String(s.start.getHours()).padStart(2,"0")+":"+String(s.start.getMinutes()).padStart(2,"0")
    +"–"+String(s.end.getHours()).padStart(2,"0")+":"+String(s.end.getMinutes()).padStart(2,"0")
-   +"|"+fmt(s.sec)+"|"+categoryOf(s).name)+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(18,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc(48px + '+(dayIndex*devices.length+lane)+' * (100% - 48px) / '+lanes+');width:calc((100% - 48px) / '+lanes+' - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
+   +"|"+fmt(s.sec)+"|"+categoryOf(s).name)+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(1,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc(48px + '+(dayIndex*devices.length+lane)+' * (100% - 48px) / '+lanes+');width:calc((100% - 48px) / '+lanes+' - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
  });
  var now=new Date();
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
