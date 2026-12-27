@@ -1791,6 +1791,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #layout{position:relative;border-radius:12px;overflow:hidden;background:var(--seg)}
 pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--seg);border-radius:12px;padding:12px;max-height:320px;overflow:auto}
 label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;padding:8px 0 6px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar button .glyph{font-size:22px;line-height:1}
+.tabbar button[aria-pressed="true"]{color:var(--accent);font-weight:600}
+.page{display:none}.page.active{display:block;animation:pagein .25s ease}
+@keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}}
+main{padding-bottom:96px}
 </style>
 </head>
 <body>
@@ -1817,6 +1825,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 <button id="today">今日</button>
 </div>
 <div class="chips" id="devices"></div>
+<div class="page active" data-page="today">
 <section class="card">
 <h2 id="total-title">今日の合計</h2>
 <div class="total" id="total">-</div>
@@ -1836,8 +1845,14 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 <section class="card"><h2>集計</h2><div class="stats" id="stats"></div>
 <label class="check"><input type="checkbox" id="exclude-idle"> 無操作2分以上の区間を除く</label>
 </section>
+</div>
+<div class="page" data-page="timeline">
 <section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
+</div>
+<div class="page" data-page="calendar">
 <section class="card"><h2>カレンダー</h2><div id="calgrid" style="position:relative;height:480px;overflow:auto;background:var(--seg);border-radius:12px"></div></section>
+</div>
+<div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
 <div class="stats" id="analysis"></div>
 <h3 style="font-size:15px">曜日×時間ヒートマップ</h3>
@@ -1863,6 +1878,13 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 </div>
 <pre id="json-preview" hidden></pre></section>
 </div>
+</div>
+<nav class="tabbar" aria-label="ページ">
+<button data-tab="today" aria-pressed="true"><span class="glyph">◉</span>今日</button>
+<button data-tab="timeline" aria-pressed="false"><span class="glyph">☰</span>タイムライン</button>
+<button data-tab="calendar" aria-pressed="false"><span class="glyph">▦</span>カレンダー</button>
+<button data-tab="stats" aria-pressed="false"><span class="glyph">◔</span>統計</button>
+</nav>
 </main>
 <script>
 "use strict";
@@ -2131,6 +2153,15 @@ function iconHtml(a){
  }
  return '<div class="icon" style="background:'+a.color+'">'+esc(displayName(key).charAt(0).toUpperCase())+'</div>';
 }
+function showPage(name){
+ document.querySelectorAll(".page").forEach(function(pg){
+  pg.classList.toggle("active",pg.dataset.page===name)});
+ document.querySelectorAll("[data-tab]").forEach(function(b){
+  b.setAttribute("aria-pressed",String(b.dataset.tab===name))});
+ window.scrollTo({top:0});
+}
+document.querySelectorAll("[data-tab]").forEach(function(b){
+ b.addEventListener("click",function(){showPage(b.dataset.tab)})});
 function renderTimeline(segs){
  var list=segs.slice().sort(function(a,b){return b.start-a.start}).slice(0,100);
  $("timeline").innerHTML=list.map(function(s){
