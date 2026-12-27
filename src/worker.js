@@ -2305,7 +2305,7 @@ function showPage(name){
  document.querySelectorAll("[data-tab]").forEach(function(b){
   b.setAttribute("aria-pressed",String(b.dataset.tab===name))});
  window.scrollTo({top:0});
- if(name==="calendar"){renderDateStrip();renderCalGrid(visible())}
+ if(name==="calendar"){renderDateStrip();renderCalGrid(state.segs)}
 }
 document.querySelectorAll("[data-tab]").forEach(function(b){
  b.addEventListener("click",function(){showPage(b.dataset.tab)})});
@@ -2452,7 +2452,7 @@ function setCalScale(v){
  if(grid&&centerHour!==null)requestAnimationFrame(function(){
   grid.scrollTop=(savedScroll+grid.clientHeight/2)*(target/startScale)-grid.clientHeight/2});
  if(zoomPending)return;zoomPending=true;
- requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
+ requestAnimationFrame(function(){zoomPending=false;renderCalGrid(state.segs)});
 }
 $("cal-date").value=state.date;
 $("cal-date").addEventListener("change",function(){
@@ -2481,7 +2481,7 @@ function animateCalScale(target){
   if(inner){inner.style.transformOrigin="0 "+(grid.scrollTop+grid.clientHeight/2)+"px";
    inner.style.transform="scaleY("+(scale/startScale)+")"}
   if(t<1)requestAnimationFrame(step);
-  else{calScale=target;renderCalGrid(visible());
+  else{calScale=target;renderCalGrid(state.segs);
    grid.scrollTop=(savedScroll+grid.clientHeight/2)*(target/startScale)-grid.clientHeight/2}
  }
  requestAnimationFrame(step);
@@ -2503,7 +2503,7 @@ $("calgrid").addEventListener("touchmove",function(e){
 },{passive:false});
 $("calgrid").addEventListener("touchend",function(){
  if(pinchDist!==null){var st=$("calgrid").scrollTop;
-  renderCalGrid(visible());$("calgrid").scrollTop=(st+$("calgrid").clientHeight/2)*(calScale/pinchScale)-$("calgrid").clientHeight/2}
+  renderCalGrid(state.segs);$("calgrid").scrollTop=(st+$("calgrid").clientHeight/2)*(calScale/pinchScale)-$("calgrid").clientHeight/2}
  pinchDist=null;pinchScale=null;pinchMidY=null});
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
@@ -2511,7 +2511,7 @@ $("calgrid").addEventListener("wheel",function(e){
  calScale=Math.min(11520,Math.max(10,calScale*Math.exp(-e.deltaY*0.01)));
  if(zoomPending)return;
  zoomPending=true;
- requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
+ requestAnimationFrame(function(){zoomPending=false;renderCalGrid(state.segs)});
 },{passive:false});
 // プルリフレッシュ
 var pullStartY=null;
@@ -2540,12 +2540,12 @@ document.querySelectorAll("[data-cal]").forEach(function(b){
     var keys={};state.segs.forEach(function(x){keys[x.start.getTime()+"-"+x.app]=1});
     segs.forEach(function(x){
      if(!keys[x.start.getTime()+"-"+x.app])state.segs.push(x)});
-    renderCalGrid(visible());
+    renderCalGrid(state.segs);
    });
   }
   document.querySelectorAll("[data-cal]").forEach(function(x){
    x.setAttribute("aria-pressed",String(x.dataset.cal===calMode))});
-  renderCalGrid(visible());
+  renderCalGrid(state.segs);
  })});
 function renderCalMonth(segs){
  var dayStart=parseDate(state.date);
