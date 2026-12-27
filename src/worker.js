@@ -2869,13 +2869,6 @@ document.querySelectorAll("[data-mode]").forEach(function(b){
 $("date").addEventListener("click",function(){
  var input=$("date"); if(input.showPicker)input.showPicker(); else input.focus();
 });
-document.addEventListener("touchend",function(e){
- var dx=e.changedTouches[0].clientX-touchStartX;
- var dy=e.changedTouches[0].clientY-touchStartY;
- if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){
-  shift(dx<0?1:-1);
- }
-},{passive:true});
 $("date").addEventListener("change",function(){state.date=$("date").value||todayStr();fetchSegs()});
 $("today").addEventListener("click",function(){state.date=todayStr();fetchSegs()});
 function shift(days){var d=parseDate(state.date);d.setDate(d.getDate()+days*(state.mode==="month"?30:state.mode==="week"?7:1));
