@@ -2022,6 +2022,18 @@ async function fetchSegs(){
  state.segs=items.map(parseEvent).filter(Boolean);
  try{localStorage.setItem(cacheKey(r),JSON.stringify({at:Date.now(),segs:state.segs}))}catch(e){}
  render();
+ // 前後期間を事前読み込みしてキャッシュ
+ var span=r.end-r.start;
+ [-span,span].forEach(function(shift){
+  var pr={start:new Date(r.start.getTime()+shift),end:new Date(r.end.getTime()+shift)};
+  try{
+   var c=JSON.parse(localStorage.getItem(cacheKey(pr))||"null");
+   if(c&&Date.now()-c.at<300000)return;
+  }catch(e){}
+  fetchRange(pr.start,pr.end).then(function(segs){
+   try{localStorage.setItem(cacheKey(pr),JSON.stringify({at:Date.now(),segs:segs}))}catch(e){}
+  }).catch(function(){});
+ });
 }
 function revive(s){s.start=new Date(s.start);s.end=new Date(s.end);return s}
 function parseEvent(e){
