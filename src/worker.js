@@ -1875,7 +1875,7 @@ main{padding-bottom:96px}
 <button data-cal="month" aria-pressed="false">月</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:480px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:calc(100dvh - 220px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
@@ -2210,6 +2210,8 @@ function iconHtml(a){
  return '<div class="icon" style="background:'+a.color+'">'+esc(displayName(key).charAt(0).toUpperCase())+'</div>';
 }
 function showPage(name){
+ document.querySelectorAll("h1,.sub,#signin").forEach(function(el){
+  el.style.display=name==="calendar"?"none":""});
  document.querySelectorAll(".segmented,.datenav,.chips,#device-checks").forEach(function(el){
   if(el.closest(".page"))return;
   el.style.display=name==="calendar"?"none":"";
@@ -2353,11 +2355,14 @@ function renderDateStrip(){
 }
 // カレンダーピンチズーム（Ctrl+ホイール／ピンチ）
 var calScale=40;
+var zoomPending=false;
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
  e.preventDefault();
- calScale=Math.min(1440,Math.max(10,calScale*(e.deltaY<0?1.25:0.8)));
- renderCalGrid(visible());
+ calScale=Math.min(11520,Math.max(10,calScale*Math.exp(-e.deltaY*0.01)));
+ if(zoomPending)return;
+ zoomPending=true;
+ requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
 },{passive:false});
 // プルリフレッシュ
 var pullStartY=null;
@@ -2431,9 +2436,9 @@ function renderCalGrid(segs){
    +(isToday?"background:var(--accent);color:#fff;font-weight:700":"")+'">'+hd.getDate()+"</div></div>";
  }
  header+="</div>";
- header+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 8px 48px;font-size:12px;color:var(--muted)">'
-  +devices.map(function(d,i){
-    return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:hsl('+(i*70)+',70%,55%);margin-right:4px"></i>'+esc(d)+"</span>"}).join("")
+ header+='<div style="display:flex;margin-left:48px">'
+  +devices.map(function(d){
+    return '<div style="flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(d)+"</div>"}).join("")
   +"</div>";
  for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid rgba(140,140,145,.45)"></div>'
   +'<div style="position:absolute;left:4px;top:'+(h*calScale+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
