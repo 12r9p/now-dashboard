@@ -1740,6 +1740,12 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 <main>
 <h1>スクリーンタイム</h1>
 <p class="sub" id="status">読み込み中…</p>
+<div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50">
+<div style="background:var(--card,#fff);border-radius:24px;padding:24px;max-width:320px;width:90%">
+<p style="margin:0 0 16px;font-size:17px">Googleサインインの有効期限が切れています</p>
+<button id="relogin-btn" style="width:100%;padding:12px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font-size:16px">再ログイン</button>
+<button id="relogin-close" style="width:100%;padding:12px;border:0;border-radius:999px;background:transparent;font-size:16px;margin-top:8px">閉じる</button>
+</div></div>
 <div id="signin" hidden><button class="primary" id="signin-btn">Googleでサインイン</button></div>
 <div id="app" hidden>
 <div class="segmented" role="group" aria-label="期間">
