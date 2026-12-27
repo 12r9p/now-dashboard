@@ -1874,6 +1874,10 @@ main{padding-bottom:96px}
 <button data-cal="7" aria-pressed="false">週</button>
 <button data-cal="month" aria-pressed="false">月</button>
 </div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px">
+<button class="ghost" id="cal-zoom-out" aria-label="縮小">−</button>
+<button class="ghost" id="cal-zoom-in" aria-label="拡大">＋</button>
+</div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
 <div id="calgrid" style="position:relative;height:calc(100dvh - 220px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
 </div>
@@ -2356,6 +2360,24 @@ function renderDateStrip(){
 // カレンダーピンチズーム（Ctrl+ホイール／ピンチ）
 var calScale=40;
 var zoomPending=false;
+function setCalScale(v){
+ calScale=Math.min(11520,Math.max(10,v));
+ if(zoomPending)return;zoomPending=true;
+ requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
+}
+$("cal-zoom-in").addEventListener("click",function(){setCalScale(calScale*1.5)});
+$("cal-zoom-out").addEventListener("click",function(){setCalScale(calScale/1.5)});
+var pinchDist=null,pinchScale=null;
+$("calgrid").addEventListener("touchmove",function(e){
+ if(e.touches.length!==2)return;
+ e.preventDefault();
+ var dx=e.touches[0].clientX-e.touches[1].clientX;
+ var dy=e.touches[0].clientY-e.touches[1].clientY;
+ var dist=Math.hypot(dx,dy);
+ if(pinchDist===null){pinchDist=dist;pinchScale=calScale;return}
+ setCalScale(pinchScale*dist/pinchDist);
+},{passive:false});
+$("calgrid").addEventListener("touchend",function(){pinchDist=null;pinchScale=null});
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
  e.preventDefault();
@@ -2383,6 +2405,17 @@ var calMode="1";
 document.querySelectorAll("[data-cal]").forEach(function(b){
  b.addEventListener("click",function(){
   calMode=b.dataset.cal;
+  if(calMode==="3"||calMode==="7"||calMode==="month"){
+   var days=calMode==="month"?31:Number(calMode);
+   var start=parseDate(state.date);
+   var end=new Date(start);end.setDate(end.getDate()+days);
+   fetchRange(start,end).then(function(segs){
+    var keys={};state.segs.forEach(function(x){keys[x.start.getTime()+"-"+x.app]=1});
+    segs.forEach(function(x){
+     if(!keys[x.start.getTime()+"-"+x.app])state.segs.push(x)});
+    renderCalGrid(visible());
+   });
+  }
   document.querySelectorAll("[data-cal]").forEach(function(x){
    x.setAttribute("aria-pressed",String(x.dataset.cal===calMode))});
   renderCalGrid(visible());
