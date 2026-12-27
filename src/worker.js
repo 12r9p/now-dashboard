@@ -2762,7 +2762,7 @@ function showAppDetailInner(name){
 function renderApps(segs){
  var byApp=new Map();
  segs.forEach(function(s){
-  var key=s.domain||s.app;
+  var key=displayName(s.domain||s.app);
   if(!byApp.has(key))byApp.set(key,{name:key,app:s.app,sec:0,count:0,color:categoryOf(s).color});
   var a=byApp.get(key);a.sec+=s.sec;a.count++;
  });
@@ -2865,7 +2865,7 @@ function renderStats(segs,total){
 function statsJson(segs,total){
  var byApp={},byCategory={},byDevice={},byFocus={};
  segs.forEach(function(s){
-  var key=s.domain||s.app;byApp[key]=(byApp[key]||0)+Math.round(s.sec);
+  var key=displayName(s.domain||s.app);byApp[key]=(byApp[key]||0)+Math.round(s.sec);
   var c=categoryOf(s).name;byCategory[c]=(byCategory[c]||0)+Math.round(s.sec);
   byDevice[s.device]=(byDevice[s.device]||0)+Math.round(s.sec);
   if(s.focus)byFocus[s.focus]=(byFocus[s.focus]||0)+Math.round(s.sec);
