@@ -1862,7 +1862,7 @@ main{padding-bottom:96px}
 <button data-cal="month" aria-pressed="false">月</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:480px;overflow:auto;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:480px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
@@ -2246,7 +2246,20 @@ function renderPrevCompare(){
   .filter(function(r){return Math.abs(r.diff)>=60})
   .sort(function(a,b){return Math.abs(b.diff)-Math.abs(a.diff)}).slice(0,10);
  var max=rows.length?Math.max.apply(null,rows.map(function(r){return Math.abs(r.diff)})):1;
- $("prev-compare").innerHTML="<h3 style='font-size:15px'>前期間との増減</h3>"
+ var catSum=function(list){var m={};list.forEach(function(s){
+  var k=categoryOf(s).name;m[k]=(m[k]||0)+s.sec});return m};
+ var curCat=catSum(statsSegs),prevCat=catSum(statsPrevSegs);
+ var catRows=CATEGORIES.map(function(c){
+  return{name:c.name,color:c.color,diff:(curCat[c.name]||0)-(prevCat[c.name]||0)}})
+  .filter(function(r){return Math.abs(r.diff)>=60});
+ var catMax=catRows.length?Math.max.apply(null,catRows.map(function(r){return Math.abs(r.diff)})):1;
+ $("prev-compare").innerHTML="<h3 style='font-size:15px'>カテゴリ増減</h3>"
+  +catRows.map(function(r){
+   return '<div class="row"><div class="name"><b>'+esc(r.name)+"</b>"
+    +'<div class="bar"><i style="width:'+Math.round(Math.abs(r.diff)/catMax*100)
+    +'%;background:'+r.color+'"></i></div></div>'
+    +'<div class="time">'+(r.diff>=0?"+":"−")+fmt(Math.abs(r.diff))+"</div></div>"}).join("")
+  +"<h3 style='font-size:15px'>前期間との増減</h3>"
   +rows.map(function(r){
    return '<div class="row"><div class="name"><b>'+esc(displayName(r.name))+"</b>"
     +'<div class="bar"><i style="width:'+Math.round(Math.abs(r.diff)/max*100)
