@@ -2094,7 +2094,7 @@ function render(){
  $("date").value=state.date;
  document.querySelectorAll("[data-mode]").forEach(function(b){
   b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode))});
- var devices=["all"];state.segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});
+ var devices=["all"];state.segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});devices=[devices[0]].concat(devices.slice(1).sort(deviceSort));
  $("devices").innerHTML=devices.map(function(d){
   return '<button data-device="'+esc(d)+'" aria-pressed="'+String(d===state.device)+'">'+esc(d==="all"?"すべてのデバイス":d)+"</button>"}).join("");
  document.querySelectorAll("[data-device]").forEach(function(b){
@@ -2293,6 +2293,7 @@ document.addEventListener("click",function(e){
  var row=e.target.closest?e.target.closest("[data-app]"):null;
  if(row)showAppDetail(row.dataset.app);
 });
+function deviceSort(a,b){var order=["mac","iPhone 12 Pro","iPhone SE3","iPad Pro M2","Apple Watch","android_zenphone7","android"];var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)}
 function showPage(name){
  document.querySelectorAll("h1,.sub,#signin").forEach(function(el){
   el.style.display=name==="calendar"?"none":""});
@@ -2553,7 +2554,7 @@ function renderCalMonth(segs){
 }
 function renderCalGrid(segs){
  if(calMode==="month"){renderCalMonth(segs);return}
- var devices=[];segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});
+ var devices=[];segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});devices.sort(deviceSort);
  var dayStart=parseDate(state.date);
  var dayCount=calMode==="3"?3:calMode==="7"?7:1;
  var html="";
