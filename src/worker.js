@@ -1855,7 +1855,7 @@ main{padding-bottom:140px}
 <h2 id="total-title">今日の合計</h2>
 <div class="total" id="total">-</div>
 <canvas id="hourly" width="1440" height="480" style="aspect-ratio:3/1"></canvas>
-<div id="chart-tip" hidden style="position:fixed;z-index:30;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;pointer-events:none;min-width:180px"></div>
+<div id="chart-tip" hidden style="position:fixed;z-index:2000;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;pointer-events:none;min-width:180px"></div>
 <div class="legend" id="legend"></div>
 </section>
 <section class="card"><h2>よく使ったアプリ</h2><div id="apps"></div></section>
@@ -2896,6 +2896,30 @@ $("detail-daily").addEventListener("pointermove",function(e){
  var tip=$("chart-tip");
  tip.innerHTML='<div style="font-weight:700">'+entries[idx][0]+'</div><div>'+fmt(entries[idx][1])+"</div>";
  tip.hidden=false;tip.style.left=Math.min(innerWidth-180,e.clientX+12)+"px";tip.style.top=Math.max(8,e.clientY-16)+"px";
+});
+function tipAt(e,html){var tip=$("chart-tip");tip.innerHTML=html;tip.hidden=false;
+ tip.style.left=Math.min(innerWidth-200,e.clientX+12)+"px";tip.style.top=Math.max(8,e.clientY-16)+"px"}
+$("monthly").addEventListener("pointermove",function(e){
+ var entries=window.__monthlyEntries||[];if(!entries.length)return;
+ var rect=e.target.getBoundingClientRect();
+ var idx=Math.floor((e.clientX-rect.left)/rect.width*entries.length);
+ if(idx<0||idx>=entries.length)return;
+ tipAt(e,'<div style="font-weight:700">'+entries[idx][0]+'</div><div>'+fmt(entries[idx][1])+"</div>");
+});
+$("heatmap").addEventListener("pointermove",function(e){
+ var grid=window.__heatmapGrid;if(!grid)return;
+ var rect=e.target.getBoundingClientRect();
+ var day=Math.floor((e.clientY-rect.top)/rect.height*7);
+ var hour=Math.floor((e.clientX-rect.left)/rect.width*24);
+ if(day<0||day>6||hour<0||hour>23)return;
+ tipAt(e,'<div style="font-weight:700">'+["日","月","火","水","木","金","土"][day]+" "+hour+'時</div><div>'+fmt(grid[day][hour])+"</div>");
+});
+$("battery").addEventListener("pointermove",function(e){
+ var pts=window.__batteryPts||[];if(!pts.length)return;
+ var rect=e.target.getBoundingClientRect();
+ var idx=Math.round((e.clientX-rect.left)/rect.width*(pts.length-1));
+ if(idx<0||idx>=pts.length)return;
+ tipAt(e,'<div style="font-weight:700">'+pts[idx].label+'</div><div>'+pts[idx].value+"%</div>");
 });
 function closeDetail(){var m=$("app-detail");m.hidden=true;m.style.display="none"}
 $("detail-close").addEventListener("click",closeDetail);
