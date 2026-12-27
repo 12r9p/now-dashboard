@@ -2727,6 +2727,7 @@ function showAppDetailInner(name){
   dctx.fillStyle="#0a84ff";dctx.beginPath();
   dctx.roundRect(56+i*dbw+2,dc.height-20-h,dbw-4,h,3);dctx.fill();
  });
+ window.__detailHours=hours;window.__detailEntries=entries;
  var modal=$("app-detail");document.body.appendChild(modal);modal.hidden=false;modal.style.setProperty("display","flex","important");
 }
 function renderApps(segs){
@@ -2879,6 +2880,23 @@ $("signin-btn").addEventListener("click",async function(){
  await requestToken(true);fetchSegs()});
 $("stats-target").addEventListener("change",render);
 $("stats-device").addEventListener("change",render);
+$("detail-chart").addEventListener("pointermove",function(e){
+ var rect=e.target.getBoundingClientRect();
+ var idx=Math.floor((e.clientX-rect.left)/rect.width*24);
+ if(idx<0||idx>23)return;
+ var tip=$("chart-tip");
+ tip.innerHTML='<div style="font-weight:700">'+idx+'時</div><div>'+fmt((window.__detailHours||[])[idx]||0)+"</div>";
+ tip.hidden=false;tip.style.left=Math.min(innerWidth-180,e.clientX+12)+"px";tip.style.top=Math.max(8,e.clientY-16)+"px";
+});
+$("detail-daily").addEventListener("pointermove",function(e){
+ var rect=e.target.getBoundingClientRect();
+ var entries=window.__detailEntries||[];
+ var idx=Math.floor((e.clientX-rect.left)/rect.width*entries.length);
+ if(idx<0||idx>=entries.length)return;
+ var tip=$("chart-tip");
+ tip.innerHTML='<div style="font-weight:700">'+entries[idx][0]+'</div><div>'+fmt(entries[idx][1])+"</div>";
+ tip.hidden=false;tip.style.left=Math.min(innerWidth-180,e.clientX+12)+"px";tip.style.top=Math.max(8,e.clientY-16)+"px";
+});
 function closeDetail(){var m=$("app-detail");m.hidden=true;m.style.display="none"}
 $("detail-close").addEventListener("click",closeDetail);
 $("app-detail").addEventListener("click",function(e){if(e.target===$("app-detail"))closeDetail()});
