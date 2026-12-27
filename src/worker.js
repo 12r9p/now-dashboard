@@ -2447,10 +2447,7 @@ var calScale=40;
 var zoomPending=false;
 function setCalScale(v){
  var grid=$("calgrid");
- var centerHour=grid?(grid.scrollTop+grid.clientHeight/2)/calScale:null;
  calScale=Math.min(11520,Math.max(10,v));
- if(grid&&centerHour!==null)requestAnimationFrame(function(){
-  grid.scrollTop=(savedScroll+grid.clientHeight/2)*(target/startScale)-grid.clientHeight/2});
  if(zoomPending)return;zoomPending=true;
  requestAnimationFrame(function(){zoomPending=false;renderCalGrid(state.segs.filter(function(s){return !/carousel|springboard|NanoClock|clock|PosterBoard/.test(s.appId||s.app)}))});
 }
