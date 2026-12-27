@@ -1872,9 +1872,6 @@ main{padding-bottom:96px}
 <label class="check"><input type="checkbox" id="exclude-idle"> 無操作2分以上の区間を除く</label>
 </section>
 </div>
-<div class="page" data-page="timeline">
-<section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
-</div>
 <div class="page" data-page="calendar">
 <section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding:0"><h2 hidden>カレンダー</h2>
 <div class="segmented" role="group" aria-label="カレンダー表示">
@@ -1939,7 +1936,7 @@ main{padding-bottom:96px}
 </div></div>
 <nav class="tabbar" aria-label="ページ">
 <button data-tab="today" aria-pressed="true"><span class="glyph">◉</span>今日</button>
-<button data-tab="timeline" aria-pressed="false"><span class="glyph">☰</span>タイムライン</button>
+
 <button data-tab="calendar" aria-pressed="false"><span class="glyph">▦</span>カレンダー</button>
 <button data-tab="stats" aria-pressed="false"><span class="glyph">◔</span>統計</button>
 </nav>
