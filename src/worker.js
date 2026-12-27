@@ -2458,6 +2458,17 @@ $("cal-today").addEventListener("click",function(){
  state.date=todayStr();$("cal-date").value=state.date;fetchSegs()});
 document.addEventListener("gesturestart",function(e){e.preventDefault()});
 var gestureScale=null;
+$("calgrid").addEventListener("mousemove",function(e){
+ var el=e.target.closest?e.target.closest("[data-cal-tip]"):null;
+ var tip=$("chart-tip");
+ if(!el){tip.hidden=true;return}
+ var parts=el.dataset.calTip.split("|");
+ tip.innerHTML='<div style="font-weight:700">'+esc(parts[0])+'</div><div>'+esc(parts[2])+" · "+esc(parts[3])+'</div><div style="color:var(--muted)">'+esc(parts[1])+" · "+esc(parts[4])+"</div>";
+ tip.hidden=false;
+ tip.style.left=Math.min(innerWidth-220,e.clientX+14)+"px";
+ tip.style.top=Math.max(8,e.clientY-20)+"px";
+});
+$("calgrid").addEventListener("mouseleave",function(){$("chart-tip").hidden=true});
 $("calgrid").addEventListener("gesturechange",function(e){
  e.preventDefault();
  if(gestureScale===null)gestureScale=calScale;
