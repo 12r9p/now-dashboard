@@ -2273,6 +2273,10 @@ function showToast(msg){
  setTimeout(function(){t.hidden=true},5000);
 }
 window.addEventListener("error",function(e){showToast("エラー: "+e.message)});
+document.addEventListener("click",function(e){
+ var row=e.target.closest?e.target.closest("[data-app]"):null;
+ if(row)showAppDetail(row.dataset.app);
+});
 function showPage(name){
  document.querySelectorAll("h1,.sub,#signin").forEach(function(el){
   el.style.display=name==="calendar"?"none":""});
