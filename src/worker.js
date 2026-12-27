@@ -1804,14 +1804,14 @@ canvas{animation:chartin .5s ease}
 .chips button{transition:background .2s ease,color .2s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
-.tabbar{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.12);bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid rgba(140,140,145,.45);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px));border-radius:28px;box-shadow:0 -8px 30px rgba(0,0,0,.12);bottom:16px;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid rgba(140,140,145,.45);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;padding:8px 0 6px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tabbar button .glyph{font-size:22px;line-height:1}
 .tabbar button[aria-pressed="true"]{color:var(--accent);font-weight:600}
 .page{display:none}.page.active{display:block;animation:pagein .25s ease}
 @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
-main{padding-bottom:96px}
+main{padding-bottom:140px}
 #device-checks{display:flex;gap:14px;overflow-x:auto;white-space:nowrap;padding-bottom:8px;margin-bottom:12px}label.check{margin:0;flex:none}select,input[type=date]{max-width:100%;min-width:0;flex:1 1 130px}.card{overflow:hidden}img{max-width:100%}
 </style>
 </head>
