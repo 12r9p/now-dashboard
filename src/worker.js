@@ -2473,7 +2473,7 @@ $("cal-zoom-out").addEventListener("click",function(){animateCalScale(calScale/1
 function animateCalScale(target){
  var grid=$("calgrid"),inner=grid.lastElementChild;
  var startScale=calScale,startTime=performance.now();
- var centerHour=(grid.scrollTop+grid.clientHeight/2)/startScale;
+ var centerHour=(grid.scrollTop-80+grid.clientHeight/2)/startScale;
  function step(now){
   var t=Math.min(1,(now-startTime)/220);
   var eased=1-Math.pow(1-t,3);
