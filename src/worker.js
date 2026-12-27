@@ -2697,10 +2697,13 @@ function showAppDetailInner(name){
  var byDevice={};segs.forEach(function(s){byDevice[s.device]=(byDevice[s.device]||0)+s.sec});
  $("detail-devices").innerHTML=Object.entries(byDevice).map(function(e){
   return '<div class="row"><div class="name"><b>'+esc(e[0])+'</b></div><div class="time">'+fmt(e[1])+"</div></div>"}).join("");
- var byDay={};segs.forEach(function(s){var k=fmtDate(s.start);byDay[k]=(byDay[k]||0)+s.sec});
+ var byDay={};
+ var dailySource=(statsSegs&&statsSegs.length?statsSegs:segs).filter(function(x){return (x.domain||x.app)===name});
+ dailySource.forEach(function(s){var k=fmtDate(s.start);byDay[k]=(byDay[k]||0)+s.sec});
+ var dayKeys=[];for(var di=29;di>=0;di--){var dd=new Date();dd.setDate(dd.getDate()-di);dayKeys.push(fmtDate(dd))}
  var dc=$("detail-daily"),dctx=dc.getContext("2d");
  dctx.clearRect(0,0,dc.width,dc.height);
- var entries=Object.entries(byDay).sort();
+ var entries=dayKeys.map(function(k){return [k,byDay[k]||0]});
  var dmax=Math.max(60,Math.max.apply(null,entries.map(function(e){return e[1]}).concat([0])));
  var dbw=(dc.width-64)/Math.max(1,entries.length);
  entries.forEach(function(e,i){
