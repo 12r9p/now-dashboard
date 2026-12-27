@@ -2359,7 +2359,6 @@ function renderMonthly(){
   var k=s.start.getFullYear()+"-"+String(s.start.getMonth()+1).padStart(2,"0");
   byMonth[k]=(byMonth[k]||0)+s.sec});
  var entries=Object.entries(byMonth).sort();
- window.__chartData=data;window.__chartStart=r.start;
  var max=Math.max(60,Math.max.apply(null,entries.map(function(e){return e[1]}).concat([0])));
  var bw=(canvas.width-64)/Math.max(1,entries.length);
  ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
