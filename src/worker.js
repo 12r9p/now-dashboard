@@ -1819,6 +1819,7 @@ main{padding-bottom:96px}
 <p style="margin:0"><a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--seg);color:var(--accent);font-weight:600;text-decoration:none">‹ Now</a></p>
 <h1>スクリーンタイム</h1>
 <p class="sub" id="status">読み込み中…</p>
+<div id="toast" hidden role="alert" style="background:#ff3b30;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:600"></div>
 <div id="loading" hidden style="height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px"><i style="display:block;height:100%;width:40%;background:var(--accent);animation:loadslide 1s infinite alternate"></i></div>
 <style>@keyframes loadslide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style>
 <div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50">
@@ -1827,7 +1828,13 @@ main{padding-bottom:96px}
 <button id="relogin-btn" style="width:100%;padding:12px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font-size:16px">再ログイン</button>
 <button id="relogin-close" style="width:100%;padding:12px;border:0;border-radius:999px;background:transparent;font-size:16px;margin-top:8px">閉じる</button>
 </div></div>
-<div id="signin" hidden><button class="primary" id="signin-btn">Googleでサインイン</button></div>
+<div id="signin" hidden>
+<section class="card">
+<h2>全デバイスのスクリーンタイムを、ひとつの画面で</h2>
+<p class="note" style="font-size:15px;line-height:1.7">Mac、iPhone、iPad、Apple Watch、Androidの使用時間を集約して、Appleスクリーンタイム風の合計とGoogleカレンダー風のタイムラインで表示します。</p>
+<p class="note" style="font-size:15px;line-height:1.7">1. Googleでサインイン<br>2. Mac／Androidの記録アプリをセットアップ<br>3. iPhone・iPad・WatchはMac経由で自動取り込み</p>
+<button class="primary" id="signin-btn">Googleでサインイン</button>
+</section></div>
 <div id="app" hidden>
 <div class="segmented" role="group" aria-label="期間">
 <button data-mode="day" aria-pressed="true">日</button>
@@ -1840,13 +1847,14 @@ main{padding-bottom:96px}
 <button id="next" aria-label="次へ">›</button>
 <button id="today">今日</button>
 </div>
-<div class="chips" id="devices"></div>
+<div class="chips" id="devices" hidden></div>
 <div id="device-checks" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px"></div>
 <div class="page active" data-page="today">
 <section class="card">
 <h2 id="total-title">今日の合計</h2>
 <div class="total" id="total">-</div>
-<canvas id="hourly" width="720" height="240"></canvas>
+<canvas id="hourly" width="1440" height="480" style="aspect-ratio:3/1"></canvas>
+<p class="note" id="scrub"></p>
 <div class="legend" id="legend"></div>
 </section>
 <section class="card"><h2>よく使ったアプリ</h2><div id="apps"></div></section>
@@ -2033,7 +2041,7 @@ async function fetchSegs(){
   var resp=await fetch(url,{headers:{Authorization:"Bearer "+state.token}});
   if(resp.status===401){localStorage.removeItem("usage-token");state.token=null;
    await requestToken(false);if(!state.token){showRelogin();return}continue}
-  if(!resp.ok){$("status").textContent="取得失敗（HTTP "+resp.status+"）";return}
+  if(!resp.ok){$("status").textContent="取得失敗（HTTP "+resp.status+"）";showToast("データ取得に失敗しました（HTTP "+resp.status+"）");return}
   var data=await resp.json();
   items=items.concat(data.items||[]);
   pageToken=data.nextPageToken||"";
@@ -2111,6 +2119,17 @@ function render(){
 }
 function drawHourly(segs){
  var canvas=$("hourly"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+ canvas.onpointermove=function(e){
+  var rect=canvas.getBoundingClientRect();
+  var x=(e.clientX-rect.left)/rect.width*W;
+  var buckets2=state.mode==="month"?30:state.mode==="week"?7:24;
+  var idx=Math.floor((x-112)/((W-128)/buckets2));
+  if(idx>=0&&idx<buckets2){
+   var label=state.mode==="day"?idx+"時":(idx+1)+"日目";
+   $("scrub").textContent=label;
+  }
+ };
+ ctx.setTransform(2,0,0,2,0,0);W=W/2;H=H/2;
  ctx.clearRect(0,0,W,H);
  var buckets=state.mode==="month"?30:state.mode==="week"?7:24;
  var data=[];for(var i=0;i<buckets;i++)data.push(CATEGORIES.map(function(){return 0}));
@@ -2216,6 +2235,11 @@ function iconHtml(a){
  }
  return '<div class="icon" style="background:'+a.color+'">'+esc(displayName(key).charAt(0).toUpperCase())+'</div>';
 }
+function showToast(msg){
+ var t=$("toast");t.textContent=msg;t.hidden=false;
+ setTimeout(function(){t.hidden=true},5000);
+}
+window.addEventListener("error",function(e){showToast("エラー: "+e.message)});
 function showPage(name){
  document.querySelectorAll("h1,.sub,#signin").forEach(function(el){
   el.style.display=name==="calendar"?"none":""});
