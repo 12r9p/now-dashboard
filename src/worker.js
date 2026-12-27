@@ -2666,8 +2666,24 @@ function renderAnalysis(allSegs,totalAll){
  ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="right";
  ["月","火","水","木","金","土","日"].forEach(function(label,d){ctx.fillText(label,30,d*ch+ch/2+4)});
 }
-function showAppDetail(name){
- try{showAppDetailInner(name)}catch(e){showToast("詳細表示エラー: "+e.message)}
+async function showAppDetail(name){
+ try{
+  if(!statsSegs||statsDays<30){
+   var cacheKey="usage-30d-"+todayStr();
+   var cached=null;
+   try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null")}catch(e){}
+   if(cached&&cached.length){
+    statsSegs=cached.map(function(s){s.start=new Date(s.start);s.end=new Date(s.end);return s});
+   }else{
+    var end=new Date();end.setHours(23,59,59,999);
+    var start=new Date(end);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
+    statsSegs=await fetchRange(start,end);
+    try{localStorage.setItem(cacheKey,JSON.stringify(statsSegs))}catch(e){}
+   }
+   statsDays=30;
+  }
+  showAppDetailInner(name);
+ }catch(e){showToast("詳細表示エラー: "+e.message)}
 }
 function showAppDetailInner(name){
  var segs=visible().filter(function(s){return (s.domain||s.app)===name});
