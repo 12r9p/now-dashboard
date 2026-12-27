@@ -1771,7 +1771,7 @@ canvas{width:100%;height:auto;display:block}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex:none}
+.icon{width:38px;height:38px;object-fit:cover;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex:none}
 .row .name{flex:1;min-width:0}
 .row .name b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .name span{font-size:12px;color:var(--muted)}
@@ -2050,6 +2050,53 @@ function drawHourly(segs){
  $("legend").innerHTML=totals.map(function(c){
   return "<span><i style=\\"background:"+c.color+"\\"></i>"+esc(c.name)+" "+fmt(c.sec)+"</span>"}).join("");
 }
+var APP_NAMES={
+"com.apple.MobileSMS":"メッセージ","com.apple.mobilecal":"カレンダー","com.apple.Preferences":"設定",
+"com.google.ios.youtube":"YouTube","com.apple.mobiletimer":"時計","com.apple.weather.watchapp":"天気",
+"com.facebook.hatch":"Muse","com.apple.DocumentsApp":"ファイル","com.apple.Preview":"プレビュー",
+"com.goodnotesapp.x":"GoodNotes","com.apple.mobilemail":"メール","com.apple.weather":"天気",
+"com.apple.shortcuts":"ショートカット","com.apple.AppStore":"App Store","com.apple.reminders":"リマインダー",
+"com.google.Authenticator":"Google Authenticator","com.apple.Passwords":"パスワード",
+"com.apple.mobilenotes":"メモ","com.apple.findmy":"探す","com.apple.mobileslideshow":"写真",
+"org.whispersystems.signal":"Signal","com.automattic.beeper":"Beeper","com.google.gemini":"Gemini",
+"com.hammerandchisel.discord":"Discord","com.google.Drive":"Google Drive","com.apple.mobilesafari":"Safari",
+"com.google.Dynamite":"Google Chat","com.apple.TestFlight":"TestFlight","com.apple.Translate":"翻訳",
+"com.apple.MobileAddressBook":"連絡先","com.google.photos":"Google Photos","net.whatsapp.WhatsApp":"WhatsApp",
+"com.amazon.aiv.AIVApp":"Prime Video","com.apple.mobilephone":"電話","com.apple.facetime":"FaceTime",
+"com.apple.Noise":"ノイズ","com.apple.Health":"ヘルスケア","md.obsidian":"Obsidian",
+"com.spotify.client":"Spotify","so.oooo.hanmo":"hanmo","jp.naver.line":"LINE","com.newchat.hai":"setlog",
+"com.atebits.Tweetie2":"X","com.burbn.instagram":"Instagram","com.apple.camera":"カメラ",
+"com.apple.NanoCalendar":"カレンダー","com.apple.NanoSleep.watchkitapp":"睡眠","com.apple.NanoAlarm":"アラーム",
+"jp.co.jreast.jreastapp":"JR東日本アプリ","com.uzabase.SpeedaNewsPicks":"NewsPicks",
+"app.monelyze.Budget":"monelyze","be.isolid.quickscan":"QuickScan","com.starbucks.jp":"スターバックス",
+"jp.pay2.app.ios":"PayPay","com.hammerandchisel.discord":"Discord","jp.tatsumi-sys.sidebooks":"sidebooks",
+"net.ryuya-dev.MochiLog":"MochiLog","jp.hamitv.hamitvapp1":"hamiTV","com.mirageteam.quantified":"quantified",
+"com.betoli.Training-Today.watchkitapp":"Training Today","com.apple.NanoHealthBalance":"ヘルスケア",
+"com.apple.InCallService":"通話","com.apple.NanoContacts":"連絡先","com.google.calendar":"Googleカレンダー"};
+function displayName(key){
+ if(APP_NAMES[key])return APP_NAMES[key];
+ if(/^[a-z]{2,}\.[a-z0-9.-]+\.[a-z0-9-]+$/i.test(key)&&key.indexOf(".")>0&&!/\.(com|dev|io|jp|net|org)$/.test(key)){
+  var parts=key.split(".");return parts[parts.length-1];
+ }
+ return key;
+}
+var iconCache={};
+try{iconCache=JSON.parse(localStorage.getItem("app-icons")||"{}")}catch(e){}
+function iconHtml(a){
+ var key=a.name;
+ if(iconCache[key])return '<img class="icon" src="'+esc(iconCache[key])+'" alt="">';
+ if(/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(key)&&key.indexOf(".")>0&&!key.startsWith("com.")){
+  return '<img class="icon" src="https://www.google.com/s2/favicons?domain='+esc(key)+'&sz=64" alt="">';
+ }
+ if(key.indexOf(".")>0){
+  fetch("https://itunes.apple.com/lookup?bundleId="+encodeURIComponent(key)+"&country=JP")
+   .then(function(r){return r.json()}).then(function(j){
+    var url=j.results&&j.results[0]&&j.results[0].artworkUrl100;
+    if(url){iconCache[key]=url;try{localStorage.setItem("app-icons",JSON.stringify(iconCache))}catch(e){}renderApps(visible())}
+   }).catch(function(){});
+ }
+ return '<div class="icon" style="background:'+a.color+'">'+esc(displayName(key).charAt(0).toUpperCase())+'</div>';
+}
 function renderApps(segs){
  var byApp=new Map();
  segs.forEach(function(s){
@@ -2060,8 +2107,8 @@ function renderApps(segs){
  var apps=[...byApp.values()].sort(function(a,b){return b.sec-a.sec}).slice(0,15);
  var max=apps.length?apps[0].sec:1;
  $("apps").innerHTML=apps.length?apps.map(function(a){
-  return '<div class="row"><div class="icon" style="background:'+a.color+'">'+esc(a.name.charAt(0).toUpperCase())+'</div>'
-   +'<div class="name"><b>'+esc(a.name)+'</b><span>'+a.count+' 回</span>'
+  return '<div class="row">'+iconHtml(a)
+   +'<div class="name"><b>'+esc(displayName(a.name))+'</b><span>'+a.count+' 回</span>'
    +'<div class="bar"><i style="width:'+Math.round(a.sec/max*100)+'%;background:'+a.color+'"></i></div></div>'
    +'<div class="time">'+fmt(a.sec)+"</div></div>"}).join("")
   :'<p class="note">記録がありません。</p>';
