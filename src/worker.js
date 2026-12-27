@@ -2413,6 +2413,16 @@ function renderCalGrid(segs){
  var dayStart=parseDate(state.date);
  var dayCount=calMode==="3"?3:calMode==="7"?7:1;
  var html="";
+ var header='<div style="display:flex;margin-left:48px">';
+ for(var di=0;di<dayCount;di++){
+  var hd=new Date(dayStart);hd.setDate(hd.getDate()+di);
+  var isToday=fmtDate(hd)===todayStr();
+  header+='<div style="flex:1;text-align:center;padding:6px 0">'
+   +'<div style="font-size:11px;color:var(--muted)">'+["日","月","火","水","木","金","土"][hd.getDay()]+"</div>"
+   +'<div style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:18px;'
+   +(isToday?"background:var(--accent);color:#fff;font-weight:700":"")+'">'+hd.getDate()+"</div></div>";
+ }
+ header+="</div>";
  for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid var(--line)"></div>'
   +'<div style="position:absolute;left:4px;top:'+(h*calScale+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
  segs.forEach(function(s){
@@ -2423,12 +2433,13 @@ function renderCalGrid(segs){
   var lane=Math.max(0,devices.indexOf(s.device));
   var lanes=Math.max(1,devices.length)*dayCount;
   var left=48+(dayIndex*devices.length+lane)*(100/lanes)*0.92;
-  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:4px;opacity:.85"></div>';
+  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
  });
  var now=new Date();
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
-  html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*calScale)+'px;height:2px;background:#ff3b30"></div>'}
- $("calgrid").innerHTML='<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
+  html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*calScale)+'px;height:2px;background:#ff3b30"></div>'
+   +'<div style="position:absolute;left:38px;top:'+(nm/60*calScale-5)+'px;width:12px;height:12px;border-radius:50%;background:#ff3b30"></div>'}
+ $("calgrid").innerHTML=header+'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
 }
 function renderAnalysis(allSegs,totalAll){
  var targetSel=$("stats-target"),deviceSel=$("stats-device");
