@@ -1890,7 +1890,7 @@ main{padding-bottom:96px}
 <button class="ghost" id="cal-zoom-in" aria-label="拡大">＋</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
@@ -2659,6 +2659,9 @@ function renderAnalysis(allSegs,totalAll){
  ["月","火","水","木","金","土","日"].forEach(function(label,d){ctx.fillText(label,30,d*ch+ch/2+4)});
 }
 function showAppDetail(name){
+ try{showAppDetailInner(name)}catch(e){showToast("詳細表示エラー: "+e.message)}
+}
+function showAppDetailInner(name){
  var segs=visible().filter(function(s){return (s.domain||s.app)===name});
  var total=segs.reduce(function(a,s){return a+s.sec},0);
  $("detail-title").textContent=displayName(name)+" · "+fmt(total);
