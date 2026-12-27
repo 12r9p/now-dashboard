@@ -2298,7 +2298,7 @@ function showPage(name){
   el.style.display=name==="calendar"?"none":""});
  document.querySelectorAll(".segmented,.datenav,.chips,#device-checks").forEach(function(el){
   if(el.closest(".page"))return;
-  el.style.display=name==="calendar"?"none":"";
+  el.style.display=name==="calendar"?"none":(el.id==="device-checks"?"flex":"");
  });
  document.querySelectorAll(".page").forEach(function(pg){
   pg.classList.toggle("active",pg.dataset.page===name)});
