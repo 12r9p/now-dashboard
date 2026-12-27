@@ -1769,7 +1769,7 @@ h1{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 canvas{width:100%;height:auto;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-.row{display:flex;align-items:center;gap:12px;padding:14px 0;min-height:56px;transition:background .15s}border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;min-height:56px;transition:background .15s;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .icon{width:38px;height:38px;object-fit:cover;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex:none}
 .row .name{flex:1;min-width:0}
