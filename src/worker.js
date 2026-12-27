@@ -1919,7 +1919,7 @@ main{padding-bottom:96px}
 <button class="ghost" id="export-csv">CSVを保存</button>
 <button class="ghost" id="export-json2">JSONを保存</button>
 </div></section>
-<div id="app-detail" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;align-items:flex-end;justify-content:center">
+<div id="app-detail" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;align-items:center;justify-content:center;padding:16px;box-sizing:border-box">
 <div style="background:var(--card);border-radius:24px 24px 0 0;padding:24px;max-width:760px;width:100%;max-height:85vh;overflow:auto">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="detail-title" style="margin:0"></h2><button class="ghost" id="detail-close">閉じる</button></div>
 <canvas id="detail-chart" width="720" height="220"></canvas>
@@ -2273,6 +2273,15 @@ function showToast(msg){
  setTimeout(function(){t.hidden=true},5000);
 }
 window.addEventListener("error",function(e){showToast("エラー: "+e.message)});
+document.addEventListener("touchend",function(e){
+ var el=e.target.closest?e.target.closest("[data-cal-tip]"):null;
+ if(el){
+  var tip=$("chart-tip"),parts=el.dataset.calTip.split("|");
+  tip.innerHTML='<div style="font-weight:700">'+esc(parts[0])+'</div><div>'+esc(parts[2])+" · "+esc(parts[3])+'</div><div style="color:var(--muted)">'+esc(parts[1])+" · "+esc(parts[4])+"</div>";
+  tip.hidden=false;tip.style.left="16px";tip.style.top="80px";
+  setTimeout(function(){tip.hidden=true},3000);
+ }
+},{passive:true});
 document.addEventListener("click",function(e){
  var row=e.target.closest?e.target.closest("[data-app]"):null;
  if(row)showAppDetail(row.dataset.app);
