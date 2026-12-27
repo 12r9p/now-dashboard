@@ -1920,14 +1920,6 @@ main{padding-bottom:96px}
 <button class="ghost" id="export-csv">CSVを保存</button>
 <button class="ghost" id="export-json2">JSONを保存</button>
 </div></section>
-<div id="app-detail" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box">
-<div style="background:var(--card);border-radius:24px 24px 0 0;padding:24px;max-width:760px;width:100%;max-height:85vh;overflow:auto">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="detail-title" style="margin:0"></h2><button class="ghost" id="detail-close">閉じる</button></div>
-<canvas id="detail-chart" width="720" height="220"></canvas>
-<div class="stats" id="detail-stats"></div>
-<h3 style="font-size:15px">日別推移</h3><canvas id="detail-daily" width="720" height="160"></canvas>
-<h3 style="font-size:15px">デバイス別</h3><div id="detail-devices"></div>
-</div></div>
 <section class="card"><h2>AI向け統計</h2>
 <p class="note">現在の表示条件の統計をJSONで取得できます。URLに <code>?format=json</code> を付けるとJSONだけを表示します。</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -1937,6 +1929,14 @@ main{padding-bottom:96px}
 <pre id="json-preview" hidden></pre></section>
 </div>
 </div>
+<div id="app-detail" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box">
+<div style="background:var(--card);border-radius:24px 24px 0 0;padding:24px;max-width:760px;width:100%;max-height:85vh;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="detail-title" style="margin:0"></h2><button class="ghost" id="detail-close">閉じる</button></div>
+<canvas id="detail-chart" width="720" height="220"></canvas>
+<div class="stats" id="detail-stats"></div>
+<h3 style="font-size:15px">日別推移</h3><canvas id="detail-daily" width="720" height="160"></canvas>
+<h3 style="font-size:15px">デバイス別</h3><div id="detail-devices"></div>
+</div></div>
 <nav class="tabbar" aria-label="ページ">
 <button data-tab="today" aria-pressed="true"><span class="glyph">◉</span>今日</button>
 <button data-tab="timeline" aria-pressed="false"><span class="glyph">☰</span>タイムライン</button>
@@ -2710,7 +2710,7 @@ function showAppDetailInner(name){
   dctx.fillStyle="#0a84ff";dctx.beginPath();
   dctx.roundRect(56+i*dbw+2,dc.height-20-h,dbw-4,h,3);dctx.fill();
  });
- var modal=$("app-detail");modal.hidden=false;modal.style.setProperty("display","flex","important");
+ var modal=$("app-detail");document.body.appendChild(modal);modal.hidden=false;modal.style.setProperty("display","flex","important");
 }
 function renderApps(segs){
  var byApp=new Map();
