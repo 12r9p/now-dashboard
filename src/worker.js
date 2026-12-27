@@ -1748,8 +1748,8 @@ const USAGE_HTML = `<!DOCTYPE html>
 <style>
 :root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:28px;--s7:36px;color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#aeaeb2;--line:#38383a;--accent:#0a84ff;--seg:#2c2c2e;--seg-on:#636366}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+main{box-sizing:border-box;width:100%;max-width:1080px;margin:0 auto;padding:28px 20px 48px}
 h1{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
 .card{background:var(--card);border-radius:24px;padding:24px;margin-bottom:20px;box-shadow:0 8px 30px rgba(0,0,0,.06);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
