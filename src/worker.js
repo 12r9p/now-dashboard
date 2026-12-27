@@ -2110,7 +2110,7 @@ function render(){
   return d+" は"+Math.round((Date.now()-lastByDevice[d])/60000)+"分前から記録なし"});
  $("status").textContent=state.segs.length+" 件の記録 / "+(state.mode==="week"?"週":"日")+"表示"
   +(stale.length?"（"+stale.join("、")+"）":"");
- drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);renderTimeline(segs);renderCalGrid(segs);renderAnalysis(segs,total);renderDeviceChecks();renderDateStrip();if(!statsSegs)loadStats();
+ drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);renderCalGrid(segs);renderAnalysis(segs,total);renderDeviceChecks();renderDateStrip();if(!statsSegs)loadStats();
  if(params.get("format")==="json"){
   document.body.innerHTML="<pre>"+esc(JSON.stringify(statsJson(segs,total),null,2))+"</pre>";
  }
