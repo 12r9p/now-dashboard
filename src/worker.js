@@ -2252,7 +2252,25 @@ function renderCalGrid(segs){
   html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*40)+'px;height:2px;background:#ff3b30"></div>'}
  $("calgrid").innerHTML='<div style="position:relative;height:960px">'+html+"</div>";
 }
-function renderAnalysis(segs,total){
+function renderAnalysis(allSegs,totalAll){
+ var targetSel=$("stats-target"),deviceSel=$("stats-device");
+ var apps={};allSegs.forEach(function(s){apps[s.domain||s.app]=1});
+ var devices={};allSegs.forEach(function(s){devices[s.device]=1});
+ var curTarget=targetSel.value||"all",curDevice=deviceSel.value||"all";
+ targetSel.innerHTML='<option value="all">すべての対象</option>'
+  +CATEGORIES.map(function(c){return '<option value="cat:'+esc(c.name)+'">'+esc(c.name)+"</option>"}).join("")
+  +Object.keys(apps).sort().map(function(a){return '<option value="app:'+esc(a)+'">'+esc(displayName(a))+"</option>"}).join("");
+ deviceSel.innerHTML='<option value="all">すべてのデバイス</option>'
+  +Object.keys(devices).sort().map(function(d){return '<option value="'+esc(d)+'">'+esc(d)+"</option>"}).join("");
+ targetSel.value=[...targetSel.options].some(function(o){return o.value===curTarget})?curTarget:"all";
+ deviceSel.value=[...deviceSel.options].some(function(o){return o.value===curDevice})?curDevice:"all";
+ var segs=allSegs.filter(function(s){
+  if(deviceSel.value!=="all"&&s.device!==deviceSel.value)return false;
+  if(targetSel.value.indexOf("cat:")===0)return categoryOf(s).name===targetSel.value.slice(4);
+  if(targetSel.value.indexOf("app:")===0)return (s.domain||s.app)===targetSel.value.slice(4);
+  return true;
+ });
+ var total=segs.reduce(function(a,s){return a+s.sec},0);
  var days=state.mode==="week"?7:1;
  var byDevice={},byCat={};
  segs.forEach(function(s){
@@ -2479,6 +2497,8 @@ $("layout-play").addEventListener("click",function(){
 });
 $("signin-btn").addEventListener("click",async function(){
  await requestToken(true);fetchSegs()});
+$("stats-target").addEventListener("change",render);
+$("stats-device").addEventListener("change",render);
 $("detail-close").addEventListener("click",function(){var m=$("app-detail");m.hidden=true;m.style.display="none"});
 $("export-csv").addEventListener("click",function(){
  var rows=[["start","end","device","app","domain","seconds"]];
