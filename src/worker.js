@@ -1828,6 +1828,7 @@ main{padding-bottom:96px}
 <button id="today">今日</button>
 </div>
 <div class="chips" id="devices"></div>
+<div id="device-checks" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px"></div>
 <div class="page active" data-page="today">
 <section class="card">
 <h2 id="total-title">今日の合計</h2>
@@ -1860,6 +1861,7 @@ main{padding-bottom:96px}
 <button data-cal="7" aria-pressed="false">週</button>
 <button data-cal="month" aria-pressed="false">月</button>
 </div>
+<div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
 <div id="calgrid" style="position:relative;height:480px;overflow:auto;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
@@ -1868,7 +1870,16 @@ main{padding-bottom:96px}
 <select id="stats-target" aria-label="統計対象" style="font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px"></select>
 <select id="stats-device" aria-label="デバイス" style="font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px"></select>
 </div>
+<div class="chips" id="stats-period">
+<button data-days="7" aria-pressed="true">7日</button>
+<button data-days="30" aria-pressed="false">30日</button>
+<button data-days="90" aria-pressed="false">90日</button>
+<button data-days="180" aria-pressed="false">半年</button>
+<button data-days="365" aria-pressed="false">1年</button>
+</div>
+<div class="datenav"><input type="date" id="stats-from"><span>〜</span><input type="date" id="stats-to"><button id="stats-range">指定</button></div>
 <div id="prev-compare"></div>
+<h3 style="font-size:15px">月次推移</h3><canvas id="monthly" width="720" height="200"></canvas>
 <div class="stats" id="analysis"></div>
 <h3 style="font-size:15px">曜日×時間ヒートマップ</h3>
 <canvas id="heatmap" width="720" height="220"></canvas>
@@ -1885,6 +1896,7 @@ main{padding-bottom:96px}
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="detail-title" style="margin:0"></h2><button class="ghost" id="detail-close">閉じる</button></div>
 <canvas id="detail-chart" width="720" height="220"></canvas>
 <div class="stats" id="detail-stats"></div>
+<h3 style="font-size:15px">日別推移</h3><canvas id="detail-daily" width="720" height="160"></canvas>
 <h3 style="font-size:15px">デバイス別</h3><div id="detail-devices"></div>
 </div></div>
 <section class="card"><h2>AI向け統計</h2>
@@ -2029,6 +2041,7 @@ function visible(){
  var exclude=$("exclude-idle").checked;
  return state.segs.filter(function(s){
   if(state.device!=="all"&&s.device!==state.device)return false;
+  if(checkedDevices&&checkedDevices.size&&!checkedDevices.has(s.device))return false;
   if(exclude&&s.idle>=120)return false;
   if(["com.android.systemui","android","com.google.android.inputmethod.latin","com.apple.loginwindow"].indexOf(s.appId)>=0)return false;
   if(s.app==="loginwindow")return false;
@@ -2059,7 +2072,7 @@ function render(){
   return d+" は"+Math.round((Date.now()-lastByDevice[d])/60000)+"分前から記録なし"});
  $("status").textContent=state.segs.length+" 件の記録 / "+(state.mode==="week"?"週":"日")+"表示"
   +(stale.length?"（"+stale.join("、")+"）":"");
- drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);renderTimeline(segs);renderCalGrid(segs);renderAnalysis(segs,total);
+ drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);renderTimeline(segs);renderCalGrid(segs);renderAnalysis(segs,total);renderDeviceChecks();renderDateStrip();if(!statsSegs)loadStats();
  if(params.get("format")==="json"){
   document.body.innerHTML="<pre>"+esc(JSON.stringify(statsJson(segs,total),null,2))+"</pre>";
  }
@@ -2180,6 +2193,133 @@ function showPage(name){
 }
 document.querySelectorAll("[data-tab]").forEach(function(b){
  b.addEventListener("click",function(){showPage(b.dataset.tab)})});
+var statsDays=7,statsSegs=null,statsPrevSegs=null,checkedDevices=null;
+async function fetchRange(start,end){
+ var items=[],pageToken="";
+ do{
+  var url="https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(CALENDAR_ID)+"/events"
+   +"?timeMin="+encodeURIComponent(start.toISOString())
+   +"&timeMax="+encodeURIComponent(end.toISOString())
+   +"&singleEvents=true&orderBy=startTime&maxResults=2500"
+   +"&fields=nextPageToken,items(summary,description,start,end,extendedProperties)"
+   +(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+  var resp=await fetch(url,{headers:{Authorization:"Bearer "+state.token}});
+  if(!resp.ok)break;
+  var data=await resp.json();
+  items=items.concat(data.items||[]);
+  pageToken=data.nextPageToken||"";
+ }while(pageToken);
+ return items.map(parseEvent).filter(Boolean).filter(function(s){
+  return !/carousel|springboard|control-center/.test(s.appId||s.app)});
+}
+async function loadStats(){
+ if(!state.token)return;
+ $("loading").hidden=false;
+ var end=parseDate(state.date);end.setDate(end.getDate()+1);
+ var start=new Date(end);start.setDate(start.getDate()-statsDays);
+ var prevStart=new Date(start);prevStart.setDate(prevStart.getDate()-statsDays);
+ statsSegs=await fetchRange(start,end);
+ statsPrevSegs=await fetchRange(prevStart,start);
+ $("loading").hidden=true;
+ renderPrevCompare();renderMonthly();
+}
+function renderPrevCompare(){
+ if(!statsSegs||!statsPrevSegs)return;
+ var sum=function(list){var m={};list.forEach(function(s){
+  var k=s.domain||s.app;m[k]=(m[k]||0)+s.sec});return m};
+ var cur=sum(statsSegs),prev=sum(statsPrevSegs);
+ var keys={};Object.keys(cur).concat(Object.keys(prev)).forEach(function(k){keys[k]=1});
+ var rows=Object.keys(keys).map(function(k){
+  return{name:k,diff:(cur[k]||0)-(prev[k]||0)}})
+  .filter(function(r){return Math.abs(r.diff)>=60})
+  .sort(function(a,b){return Math.abs(b.diff)-Math.abs(a.diff)}).slice(0,10);
+ var max=rows.length?Math.max.apply(null,rows.map(function(r){return Math.abs(r.diff)})):1;
+ $("prev-compare").innerHTML="<h3 style='font-size:15px'>前期間との増減</h3>"
+  +rows.map(function(r){
+   return '<div class="row"><div class="name"><b>'+esc(displayName(r.name))+"</b>"
+    +'<div class="bar"><i style="width:'+Math.round(Math.abs(r.diff)/max*100)
+    +'%;background:'+(r.diff>=0?"#ff375f":"#30d158")+'"></i></div></div>'
+    +'<div class="time">'+(r.diff>=0?"+":"−")+fmt(Math.abs(r.diff))+"</div></div>"}).join("");
+}
+function renderMonthly(){
+ if(!statsSegs)return;
+ var canvas=$("monthly"),ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ var byMonth={};
+ statsSegs.forEach(function(s){
+  var k=s.start.getFullYear()+"-"+String(s.start.getMonth()+1).padStart(2,"0");
+  byMonth[k]=(byMonth[k]||0)+s.sec});
+ var entries=Object.entries(byMonth).sort();
+ var max=Math.max(60,Math.max.apply(null,entries.map(function(e){return e[1]}).concat([0])));
+ var bw=(canvas.width-64)/Math.max(1,entries.length);
+ ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
+ entries.forEach(function(e,i){
+  var h=(canvas.height-48)*e[1]/max;
+  ctx.fillStyle="#0a84ff";ctx.beginPath();
+  ctx.roundRect(56+i*bw+2,canvas.height-24-h,bw-4,h,3);ctx.fill();
+  ctx.fillStyle="rgba(140,140,145,.95)";
+  ctx.fillText(e[0].slice(5)+"月",56+i*bw+bw/2,canvas.height-6);
+ });
+}
+document.querySelectorAll("#stats-period button").forEach(function(b){
+ b.addEventListener("click",function(){
+  statsDays=Number(b.dataset.days);
+  document.querySelectorAll("#stats-period button").forEach(function(x){
+   x.setAttribute("aria-pressed",String(x===b))});
+  loadStats();
+ })});
+$("stats-range").addEventListener("click",async function(){
+ var from=$("stats-from").value,to=$("stats-to").value;
+ if(!from||!to)return;
+ statsDays=Math.max(1,Math.round((parseDate(to)-parseDate(from))/86400000)+1);
+ state.date=to;await loadStats();
+});
+// デバイス複数選択
+function renderDeviceChecks(){
+ var devices=[];state.segs.forEach(function(s){
+  if(devices.indexOf(s.device)<0)devices.push(s.device)});
+ if(!checkedDevices)checkedDevices=new Set(devices);
+ $("device-checks").innerHTML=devices.map(function(d){
+  return '<label class="check" style="margin:0"><input type="checkbox" data-device-check="'+esc(d)+'"'
+   +(checkedDevices.has(d)?" checked":"")+"> "+esc(d)+"</label>"}).join("");
+ document.querySelectorAll("[data-device-check]").forEach(function(cb){
+  cb.addEventListener("change",function(){
+   if(cb.checked)checkedDevices.add(cb.dataset.deviceCheck);
+   else checkedDevices.delete(cb.dataset.deviceCheck);
+   render();
+  })});
+}
+// 日付ストリップ
+function renderDateStrip(){
+ var base=parseDate(state.date),html="";
+ for(var i=-15;i<=15;i++){
+  var d=new Date(base);d.setDate(d.getDate()+i);
+  var key=fmtDate(d);
+  html+='<button data-strip="'+key+'" style="flex:none;border:0;border-radius:999px;padding:8px 12px;min-height:44px;cursor:pointer;font:inherit;'
+   +(key===state.date?"background:var(--accent);color:#fff;font-weight:600":"background:var(--seg);color:var(--text)")
+   +'">'+(d.getMonth()+1)+"/"+d.getDate()+"</button>";
+ }
+ $("date-strip").innerHTML=html;
+ document.querySelectorAll("[data-strip]").forEach(function(b){
+  b.addEventListener("click",function(){state.date=b.dataset.strip;fetchSegs()})});
+ var active=document.querySelector('[data-strip="'+state.date+'"]');
+ if(active)active.scrollIntoView({inline:"center",block:"nearest"});
+}
+// カレンダーピンチズーム（Ctrl+ホイール／ピンチ）
+var calScale=40;
+$("calgrid").addEventListener("wheel",function(e){
+ if(!e.ctrlKey)return;
+ e.preventDefault();
+ calScale=Math.min(240,Math.max(10,calScale*(e.deltaY<0?1.1:0.9)));
+ renderCalGrid(visible());
+},{passive:false});
+// プルリフレッシュ
+var pullStartY=null;
+document.addEventListener("touchstart",function(e){
+ if(window.scrollY===0)pullStartY=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",function(e){
+ if(pullStartY!==null&&e.changedTouches[0].clientY-pullStartY>90)fetchSegs();
+ pullStartY=null},{passive:true});
 function renderTimeline(segs){
  var list=segs.slice().sort(function(a,b){return b.start-a.start}).slice(0,100);
  $("timeline").innerHTML=list.map(function(s){
@@ -2235,8 +2375,8 @@ function renderCalGrid(segs){
  var dayStart=parseDate(state.date);
  var dayCount=calMode==="3"?3:calMode==="7"?7:1;
  var html="";
- for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*40)+'px;height:40px;border-top:1px solid var(--line)"></div>'
-  +'<div style="position:absolute;left:4px;top:'+(h*40+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
+ for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid var(--line)"></div>'
+  +'<div style="position:absolute;left:4px;top:'+(h*calScale+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
  segs.forEach(function(s){
   var startMin=(s.start-dayStart)/60000,endMin=(s.end-dayStart)/60000;
   if(endMin<0||startMin>1440)return;
@@ -2245,12 +2385,12 @@ function renderCalGrid(segs){
   var lane=Math.max(0,devices.indexOf(s.device));
   var lanes=Math.max(1,devices.length)*dayCount;
   var left=48+(dayIndex*devices.length+lane)*(100/lanes)*0.92;
-  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;top:'+(Math.max(0,startMin)/60*40)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*40)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:4px;opacity:.85"></div>';
+  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:4px;opacity:.85"></div>';
  });
  var now=new Date();
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
-  html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*40)+'px;height:2px;background:#ff3b30"></div>'}
- $("calgrid").innerHTML='<div style="position:relative;height:960px">'+html+"</div>";
+  html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*calScale)+'px;height:2px;background:#ff3b30"></div>'}
+ $("calgrid").innerHTML='<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
 }
 function renderAnalysis(allSegs,totalAll){
  var targetSel=$("stats-target"),deviceSel=$("stats-device");
@@ -2347,6 +2487,17 @@ function showAppDetail(name){
  var byDevice={};segs.forEach(function(s){byDevice[s.device]=(byDevice[s.device]||0)+s.sec});
  $("detail-devices").innerHTML=Object.entries(byDevice).map(function(e){
   return '<div class="row"><div class="name"><b>'+esc(e[0])+'</b></div><div class="time">'+fmt(e[1])+"</div></div>"}).join("");
+ var byDay={};segs.forEach(function(s){var k=fmtDate(s.start);byDay[k]=(byDay[k]||0)+s.sec});
+ var dc=$("detail-daily"),dctx=dc.getContext("2d");
+ dctx.clearRect(0,0,dc.width,dc.height);
+ var entries=Object.entries(byDay).sort();
+ var dmax=Math.max(60,Math.max.apply(null,entries.map(function(e){return e[1]}).concat([0])));
+ var dbw=(dc.width-64)/Math.max(1,entries.length);
+ entries.forEach(function(e,i){
+  var h=(dc.height-40)*e[1]/dmax;
+  dctx.fillStyle="#0a84ff";dctx.beginPath();
+  dctx.roundRect(56+i*dbw+2,dc.height-20-h,dbw-4,h,3);dctx.fill();
+ });
  var modal=$("app-detail");modal.hidden=false;modal.style.display="flex";
 }
 function renderApps(segs){
