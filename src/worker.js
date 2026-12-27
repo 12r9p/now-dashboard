@@ -2082,7 +2082,22 @@ function displayName(key){
 }
 var iconCache={};
 try{iconCache=JSON.parse(localStorage.getItem("app-icons")||"{}")}catch(e){}
+var ICON_URLS={
+"Muse":"https://cdn.simpleicons.org/anthropic","Ghostty":"https://cdn.simpleicons.org/ghostty",
+"Discord":"https://cdn.simpleicons.org/discord","Instagram":"https://cdn.simpleicons.org/instagram",
+"X":"https://cdn.simpleicons.org/x","LINE":"https://cdn.simpleicons.org/line",
+"Finder":"https://cdn.simpleicons.org/finder","Safari":"https://cdn.simpleicons.org/safari",
+"Chrome":"https://cdn.simpleicons.org/googlechrome","Vivaldi":"https://cdn.simpleicons.org/vivaldi",
+"Calendar":"https://cdn.simpleicons.org/googlecalendar","Mail":"https://cdn.simpleicons.org/gmail",
+"Messages":"https://cdn.simpleicons.org/imessage","Tot":"https://cdn.simpleicons.org/apple",
+"yab":"https://cdn.simpleicons.org/safari","ghostty":"https://cdn.simpleicons.org/ghostty",
+"ASUS Launcher":"https://cdn.simpleicons.org/asus","Google":"https://cdn.simpleicons.org/google",
+"Beeper":"https://cdn.simpleicons.org/beeper","PayPay":"https://cdn.simpleicons.org/paypay",
+"YouTube Morphe":"https://cdn.simpleicons.org/youtube","System Settings":"https://cdn.simpleicons.org/apple",
+"Activity Monitor":"https://cdn.simpleicons.org/apple","CotEditor":"https://cdn.simpleicons.org/apple",
+"Switchbar":"https://cdn.simpleicons.org/apple","moviLink":"https://cdn.simpleicons.org/apple"};
 function iconHtml(a){
+ if(ICON_URLS[a.name])return '<img class="icon" src="'+ICON_URLS[a.name]+'" alt="" style="background:#f2f2f7;padding:6px;box-sizing:border-box">';
  var key=a.name;
  if(iconCache[key])return '<img class="icon" src="'+esc(iconCache[key])+'" alt="">';
  if(/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(key)&&key.indexOf(".")>0&&!key.startsWith("com.")){
