@@ -1888,7 +1888,7 @@ main{padding-bottom:140px}
 <button class="ghost" id="cal-zoom-in" aria-label="拡大">＋</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior:contain;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
@@ -2472,12 +2472,18 @@ $("calgrid").addEventListener("gestureend",function(){gestureScale=null});
 $("cal-zoom-in").addEventListener("click",function(){animateCalScale(calScale*1.5)});
 $("cal-zoom-out").addEventListener("click",function(){animateCalScale(calScale/1.5)});
 function animateCalScale(target){
+ var grid=$("calgrid"),inner=grid.lastElementChild;
  var startScale=calScale,startTime=performance.now();
+ var centerHour=(grid.scrollTop+grid.clientHeight/2)/startScale;
  function step(now){
   var t=Math.min(1,(now-startTime)/220);
   var eased=1-Math.pow(1-t,3);
-  setCalScale(startScale+(target-startScale)*eased);
+  var scale=startScale+(target-startScale)*eased;
+  if(inner){inner.style.transformOrigin="top left";
+   inner.style.transform="scaleY("+(scale/startScale)+")"}
   if(t<1)requestAnimationFrame(step);
+  else{calScale=target;renderCalGrid(visible());
+   grid.scrollTop=centerHour*calScale-grid.clientHeight/2}
  }
  requestAnimationFrame(step);
 }
