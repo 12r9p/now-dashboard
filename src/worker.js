@@ -2426,7 +2426,7 @@ function renderCalGrid(segs){
  var dayStart=parseDate(state.date);
  var dayCount=calMode==="3"?3:calMode==="7"?7:1;
  var html="";
- var header='<div style="display:flex;margin-left:48px">';
+ var header='<div style="position:sticky;top:0;z-index:5;background:var(--seg)"><div style="display:flex;margin-left:48px">';
  for(var di=0;di<dayCount;di++){
   var hd=new Date(dayStart);hd.setDate(hd.getDate()+di);
   var isToday=fmtDate(hd)===todayStr();
@@ -2439,7 +2439,7 @@ function renderCalGrid(segs){
  header+='<div style="display:flex;margin-left:48px">'
   +devices.map(function(d){
     return '<div style="flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(d)+"</div>"}).join("")
-  +"</div>";
+  +"</div></div>";
  for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid rgba(140,140,145,.45)"></div>'
   +'<div style="position:absolute;left:4px;top:'+(h*calScale+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
  segs.forEach(function(s){
