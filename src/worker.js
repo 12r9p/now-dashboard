@@ -1965,19 +1965,27 @@ function drawHourly(segs){
   }
  });
  var max=Math.max(60,Math.max.apply(null,data.map(function(d){return d.reduce(function(a,b){return a+b},0)})));
- var bw=(W-16)/buckets;
+ var bw=(W-64)/buckets;
+ // 縦軸（分）
+ ctx.strokeStyle="rgba(140,140,145,.35)";ctx.fillStyle="rgba(140,140,145,.95)";
+ ctx.font="11px sans-serif";ctx.textAlign="right";
+ for(var gi=0;gi<=2;gi++){
+  var gy=(H-24)-(H-48)*gi/2;
+  ctx.beginPath();ctx.moveTo(48,gy);ctx.lineTo(W-8,gy);ctx.stroke();
+  ctx.fillText(Math.round(max/60*gi/2)+"分",44,gy+4);
+ }
  data.forEach(function(d,i){
   var y=H-24;
   d.forEach(function(v,ci){
    if(!v)return;var h=(H-48)*v/max;
    ctx.fillStyle=CATEGORIES[ci].color;
-   ctx.beginPath();ctx.roundRect(8+i*bw+2,y-h,bw-4,h,3);ctx.fill();
+   ctx.beginPath();ctx.roundRect(56+i*bw+2,y-h,bw-4,h,3);ctx.fill();
    y-=h;
   });
  });
  ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
  var labels=state.mode==="week"?["月","火","水","木","金","土","日"]:Array.from({length:24},function(_,h){return h%4===0?h+"時":""});
- labels.forEach(function(label,i){if(label)ctx.fillText(label,8+i*bw+bw/2,H-6)});
+ labels.forEach(function(label,i){if(label)ctx.fillText(label,56+i*bw+bw/2,H-6)});
  var totals=CATEGORIES.map(function(c,ci){return{name:c.name,color:c.color,sec:data.reduce(function(a,d){return a+d[ci]},0)}})
   .filter(function(c){return c.sec>0});
  $("legend").innerHTML=totals.map(function(c){
@@ -2098,6 +2106,20 @@ function statsJson(segs,total){
 // --- 操作 ---
 document.querySelectorAll("[data-mode]").forEach(function(b){
  b.addEventListener("click",function(){state.mode=b.dataset.mode;fetchSegs()})});
+$("date").addEventListener("click",function(){
+ var input=$("date"); if(input.showPicker)input.showPicker(); else input.focus();
+});
+var touchStartX=0,touchStartY=0;
+document.addEventListener("touchstart",function(e){
+ touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener("touchend",function(e){
+ var dx=e.changedTouches[0].clientX-touchStartX;
+ var dy=e.changedTouches[0].clientY-touchStartY;
+ if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){
+  shift(dx<0?1:-1);
+ }
+},{passive:true});
 $("date").addEventListener("change",function(){state.date=$("date").value||todayStr();fetchSegs()});
 $("today").addEventListener("click",function(){state.date=todayStr();fetchSegs()});
 function shift(days){var d=parseDate(state.date);d.setDate(d.getDate()+days*(state.mode==="week"?7:1));
