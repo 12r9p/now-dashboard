@@ -1804,7 +1804,7 @@ canvas{animation:chartin .5s ease}
 .chips button{transition:background .2s ease,color .2s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid rgba(140,140,145,.45);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;padding:8px 0 6px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tabbar button .glyph{font-size:22px;line-height:1}
 .tabbar button[aria-pressed="true"]{color:var(--accent);font-weight:600}
@@ -1867,7 +1867,7 @@ main{padding-bottom:96px}
 <section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
 </div>
 <div class="page" data-page="calendar">
-<section class="card"><h2>カレンダー</h2>
+<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding-left:8px;padding-right:8px"><h2>カレンダー</h2>
 <div class="segmented" role="group" aria-label="カレンダー表示">
 <button data-cal="1" aria-pressed="true">1日</button>
 <button data-cal="3" aria-pressed="false">3日</button>
@@ -2348,7 +2348,7 @@ var calScale=40;
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
  e.preventDefault();
- calScale=Math.min(240,Math.max(10,calScale*(e.deltaY<0?1.1:0.9)));
+ calScale=Math.min(1440,Math.max(10,calScale*(e.deltaY<0?1.25:0.8)));
  renderCalGrid(visible());
 },{passive:false});
 // プルリフレッシュ
@@ -2423,7 +2423,11 @@ function renderCalGrid(segs){
    +(isToday?"background:var(--accent);color:#fff;font-weight:700":"")+'">'+hd.getDate()+"</div></div>";
  }
  header+="</div>";
- for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid var(--line)"></div>'
+ header+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 8px 48px;font-size:12px;color:var(--muted)">'
+  +devices.map(function(d,i){
+    return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:hsl('+(i*70)+',70%,55%);margin-right:4px"></i>'+esc(d)+"</span>"}).join("")
+  +"</div>";
+ for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid rgba(140,140,145,.45)"></div>'
   +'<div style="position:absolute;left:4px;top:'+(h*calScale+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
  segs.forEach(function(s){
   var startMin=(s.start-dayStart)/60000,endMin=(s.end-dayStart)/60000;
@@ -2433,7 +2437,7 @@ function renderCalGrid(segs){
   var lane=Math.max(0,devices.indexOf(s.device));
   var lanes=Math.max(1,devices.length)*dayCount;
   var left=48+(dayIndex*devices.length+lane)*(100/lanes)*0.92;
-  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
+  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(18,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
  });
  var now=new Date();
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
