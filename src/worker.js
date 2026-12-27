@@ -2450,7 +2450,7 @@ function setCalScale(v){
  var centerHour=grid?(grid.scrollTop+grid.clientHeight/2)/calScale:null;
  calScale=Math.min(11520,Math.max(10,v));
  if(grid&&centerHour!==null)requestAnimationFrame(function(){
-  grid.scrollTop=centerHour*calScale-grid.clientHeight/2});
+  grid.scrollTop=centerHour*calScale-grid.clientHeight/2+80});
  if(zoomPending)return;zoomPending=true;
  requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
 }
@@ -2482,7 +2482,7 @@ function animateCalScale(target){
    inner.style.transform="scaleY("+(scale/startScale)+")"}
   if(t<1)requestAnimationFrame(step);
   else{calScale=target;renderCalGrid(visible());
-   grid.scrollTop=centerHour*calScale-grid.clientHeight/2}
+   grid.scrollTop=centerHour*calScale-grid.clientHeight/2+80}
  }
  requestAnimationFrame(step);
 }
