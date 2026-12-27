@@ -1,4 +1,5 @@
 // 静的HTMLを返すWorker。Google認証とCalendar APIの呼び出しはブラウザ側で行う。
+import ICONS from "./icons.json";
 const HTML = `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -2261,6 +2262,7 @@ var ICON_URLS={
 "パッケージ インストーラ":"https://cdn.simpleicons.org/android",
 "SecurityAgentHelper":"https://cdn.simpleicons.org/apple"};
 function iconHtml(a){
+ if(window.__ICONS&&window.__ICONS[a.name])return '<img class="icon" src="'+window.__ICONS[a.name]+'" alt="">';
  if(ICON_URLS[a.name])return '<img class="icon" src="'+ICON_URLS[a.name]+'" alt="" style="background:#f2f2f7;padding:6px;box-sizing:border-box">';
  var key=a.name;
  if(iconCache[key])return '<img class="icon" src="'+esc(iconCache[key])+'" alt="">';
@@ -3003,6 +3005,6 @@ export default {
       });
     }
     if (url.pathname === "/usage") return new Response(USAGE_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-    return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+    return new Response(HTML.replace('</head>','<script>window.__ICONS='+JSON.stringify(ICONS)+'</script></head>'), { headers: { "content-type": "text/html; charset=utf-8" } });
   }
 };
