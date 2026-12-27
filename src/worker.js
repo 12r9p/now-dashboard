@@ -2219,6 +2219,7 @@ function showPage(name){
  document.querySelectorAll("[data-tab]").forEach(function(b){
   b.setAttribute("aria-pressed",String(b.dataset.tab===name))});
  window.scrollTo({top:0});
+ if(name==="calendar"){renderDateStrip();renderCalGrid(visible())}
 }
 document.querySelectorAll("[data-tab]").forEach(function(b){
  b.addEventListener("click",function(){showPage(b.dataset.tab)})});
