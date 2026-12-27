@@ -1875,7 +1875,7 @@ main{padding-bottom:96px}
 <section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
 </div>
 <div class="page" data-page="calendar">
-<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding:0"><h2>カレンダー</h2>
+<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding:0"><h2 hidden>カレンダー</h2>
 <div class="segmented" role="group" aria-label="カレンダー表示">
 <button data-cal="1" aria-pressed="true">1日</button>
 <button data-cal="3" aria-pressed="false">3日</button>
@@ -1890,7 +1890,7 @@ main{padding-bottom:96px}
 <button class="ghost" id="cal-zoom-in" aria-label="拡大">＋</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:calc(100dvh - 220px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
