@@ -2248,7 +2248,18 @@ var ICON_URLS={
 "Beeper":"https://cdn.simpleicons.org/beeper","PayPay":"https://cdn.simpleicons.org/paypay",
 "YouTube Morphe":"https://cdn.simpleicons.org/youtube","System Settings":"https://cdn.simpleicons.org/apple",
 "Activity Monitor":"https://cdn.simpleicons.org/apple","CotEditor":"https://cdn.simpleicons.org/apple",
-"Switchbar":"https://cdn.simpleicons.org/apple","moviLink":"https://cdn.simpleicons.org/apple"};
+"Switchbar":"https://cdn.simpleicons.org/apple","moviLink":"https://cdn.simpleicons.org/apple",
+"WhatsApp":"https://cdn.simpleicons.org/whatsapp","Telegram":"https://cdn.simpleicons.org/telegram",
+"Raycast":"https://cdn.simpleicons.org/raycast","Zed":"https://cdn.simpleicons.org/zedindustries",
+"Code":"https://cdn.simpleicons.org/visualstudiocode","Antigravity":"https://cdn.simpleicons.org/google",
+"Whispen":"https://cdn.simpleicons.org/apple","設定":"https://cdn.simpleicons.org/apple",
+"カレンダー":"https://cdn.simpleicons.org/applecalendar","メッセージ":"https://cdn.simpleicons.org/imessage",
+"スクリーンショット":"https://cdn.simpleicons.org/apple","メディアの選択":"https://cdn.simpleicons.org/apple",
+"ツインアプリ":"https://cdn.simpleicons.org/asus","ジェスチャー操作":"https://cdn.simpleicons.org/asus",
+"Android ユーザー補助設定ツール":"https://cdn.simpleicons.org/android",
+"アクセス権限の管理":"https://cdn.simpleicons.org/android",
+"パッケージ インストーラ":"https://cdn.simpleicons.org/android",
+"SecurityAgentHelper":"https://cdn.simpleicons.org/apple"};
 function iconHtml(a){
  if(ICON_URLS[a.name])return '<img class="icon" src="'+ICON_URLS[a.name]+'" alt="" style="background:#f2f2f7;padding:6px;box-sizing:border-box">';
  var key=a.name;
