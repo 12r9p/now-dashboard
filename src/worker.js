@@ -1740,7 +1740,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 <main>
 <h1>スクリーンタイム</h1>
 <p class="sub" id="status">読み込み中…</p>
-<div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50">
+<div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50">
 <div style="background:var(--card,#fff);border-radius:24px;padding:24px;max-width:320px;width:90%">
 <p style="margin:0 0 16px;font-size:17px">Googleサインインの有効期限が切れています</p>
 <button id="relogin-btn" style="width:100%;padding:12px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font-size:16px">再ログイン</button>
@@ -1853,6 +1853,14 @@ function requestToken(interactive){
 }
 // --- 取得（大量カレンダー前提: 期間限定・ページング・キャッシュ） ---
 function cacheKey(r){return "usage-cache:"+fmtDate(r.start)+":"+fmtDate(r.end)}
+function showRelogin(){
+ var modal=$("relogin-modal");modal.hidden=false;modal.style.display="flex";
+ $("relogin-btn").onclick=async function(){
+  modal.hidden=true;modal.style.display="none";
+  await requestToken(true);fetchSegs()};
+ $("relogin-close").onclick=function(){
+  modal.hidden=true;modal.style.display="none";$("signin").hidden=false};
+}
 async function fetchSegs(){
  $("app").hidden=false;
  var r=range();
@@ -1875,7 +1883,7 @@ async function fetchSegs(){
    +(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
   var resp=await fetch(url,{headers:{Authorization:"Bearer "+state.token}});
   if(resp.status===401){localStorage.removeItem("usage-token");state.token=null;
-   await requestToken(false);if(!state.token){$("signin").hidden=false;return}continue}
+   await requestToken(false);if(!state.token){showRelogin();return}continue}
   if(!resp.ok){$("status").textContent="取得失敗（HTTP "+resp.status+"）";return}
   var data=await resp.json();
   items=items.concat(data.items||[]);
