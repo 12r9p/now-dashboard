@@ -1853,10 +1853,22 @@ main{padding-bottom:96px}
 <section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
 </div>
 <div class="page" data-page="calendar">
-<section class="card"><h2>カレンダー</h2><div id="calgrid" style="position:relative;height:480px;overflow:auto;background:var(--seg);border-radius:12px"></div></section>
+<section class="card"><h2>カレンダー</h2>
+<div class="segmented" role="group" aria-label="カレンダー表示">
+<button data-cal="1" aria-pressed="true">1日</button>
+<button data-cal="3" aria-pressed="false">3日</button>
+<button data-cal="7" aria-pressed="false">週</button>
+<button data-cal="month" aria-pressed="false">月</button>
+</div>
+<div id="calgrid" style="position:relative;height:480px;overflow:auto;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
+<div class="datenav">
+<select id="stats-target" aria-label="統計対象" style="font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px"></select>
+<select id="stats-device" aria-label="デバイス" style="font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px"></select>
+</div>
+<div id="prev-compare"></div>
 <div class="stats" id="analysis"></div>
 <h3 style="font-size:15px">曜日×時間ヒートマップ</h3>
 <canvas id="heatmap" width="720" height="220"></canvas>
@@ -2176,18 +2188,63 @@ function renderTimeline(segs){
    +'<div class="name"><b>'+esc(displayName(s.domain||s.app))+'</b><span>'+t(s.start)+"–"+t(s.end)+" · "+esc(s.device)+'</span></div>'
    +'<div class="time">'+fmt(s.sec)+"</div></div>"}).join("")||'<p class="note">記録がありません。</p>';
 }
+var calMode="1";
+document.querySelectorAll("[data-cal]").forEach(function(b){
+ b.addEventListener("click",function(){
+  calMode=b.dataset.cal;
+  document.querySelectorAll("[data-cal]").forEach(function(x){
+   x.setAttribute("aria-pressed",String(x.dataset.cal===calMode))});
+  renderCalGrid(visible());
+ })});
+function renderCalMonth(segs){
+ var dayStart=parseDate(state.date);
+ var first=new Date(dayStart.getFullYear(),dayStart.getMonth(),1);
+ var startDow=(first.getDay()+6)%7;
+ var daysInMonth=new Date(dayStart.getFullYear(),dayStart.getMonth()+1,0).getDate();
+ var byDay={};
+ segs.forEach(function(s){
+  var key=fmtDate(s.start);
+  if(!byDay[key])byDay[key]={total:0,cats:{}};
+  byDay[key].total+=s.sec;
+  var c=categoryOf(s);byDay[key].cats[c.name]=(byDay[key].cats[c.name]||0)+s.sec;
+ });
+ var html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px">';
+ ["月","火","水","木","金","土","日"].forEach(function(d){
+  html+='<div style="text-align:center;font-size:11px;color:var(--muted)">'+d+"</div>"});
+ for(var i=0;i<startDow;i++)html+="<div></div>";
+ for(var d=1;d<=daysInMonth;d++){
+  var date=new Date(dayStart.getFullYear(),dayStart.getMonth(),d);
+  var info=byDay[fmtDate(date)]||{total:0,cats:{}};
+  var areas=Object.entries(info.cats).map(function(e){
+   var cat=CATEGORIES.filter(function(c){return c.name===e[0]})[0];
+   return '<i style="display:block;height:'+(info.total?e[1]/info.total*100:0)+'%;background:'+(cat?cat.color:"#8e8e93")+'"></i>'}).join("");
+  html+='<button data-calday="'+fmtDate(date)+'" style="border:0;background:var(--card);border-radius:8px;padding:4px;min-height:64px;text-align:left;cursor:pointer;color:var(--text);font:inherit">'
+   +'<b style="font-size:12px">'+d+"</b>"
+   +'<span style="display:block;height:28px;border-radius:4px;overflow:hidden;background:var(--seg);margin:3px 0">'+areas+"</span>"
+   +'<span style="font-size:10px;color:var(--muted)">'+(info.total?fmt(info.total):"")+"</span></button>";
+ }
+ html+="</div>";
+ $("calgrid").innerHTML=html;
+ document.querySelectorAll("[data-calday]").forEach(function(b){
+  b.addEventListener("click",function(){
+   state.date=b.dataset.calday;calMode="1";fetchSegs();showPage("today")})});
+}
 function renderCalGrid(segs){
+ if(calMode==="month"){renderCalMonth(segs);return}
  var devices=[];segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});
  var dayStart=parseDate(state.date);
+ var dayCount=calMode==="3"?3:calMode==="7"?7:1;
  var html="";
  for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*40)+'px;height:40px;border-top:1px solid var(--line)"></div>'
   +'<div style="position:absolute;left:4px;top:'+(h*40+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
  segs.forEach(function(s){
   var startMin=(s.start-dayStart)/60000,endMin=(s.end-dayStart)/60000;
   if(endMin<0||startMin>1440)return;
+  var dayIndex=Math.floor((s.start-dayStart)/86400000);
+  if(dayIndex<0||dayIndex>=dayCount)return;
   var lane=Math.max(0,devices.indexOf(s.device));
-  var lanes=Math.max(1,devices.length);
-  var left=48+lane*(100/lanes)*0.92;
+  var lanes=Math.max(1,devices.length)*dayCount;
+  var left=48+(dayIndex*devices.length+lane)*(100/lanes)*0.92;
   html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;top:'+(Math.max(0,startMin)/60*40)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*40)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:4px;opacity:.85"></div>';
  });
  var now=new Date();
