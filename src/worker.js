@@ -1806,6 +1806,8 @@ main{padding-bottom:96px}
 <p style="margin:0"><a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--seg);color:var(--accent);font-weight:600;text-decoration:none">‹ Now</a></p>
 <h1>スクリーンタイム</h1>
 <p class="sub" id="status">読み込み中…</p>
+<div id="loading" hidden style="height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px"><i style="display:block;height:100%;width:40%;background:var(--accent);animation:loadslide 1s infinite alternate"></i></div>
+<style>@keyframes loadslide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style>
 <div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50">
 <div style="background:var(--card,#fff);border-radius:24px;padding:24px;max-width:320px;width:90%">
 <p style="margin:0 0 16px;font-size:17px">Googleサインインの有効期限が切れています</p>
@@ -1817,6 +1819,7 @@ main{padding-bottom:96px}
 <div class="segmented" role="group" aria-label="期間">
 <button data-mode="day" aria-pressed="true">日</button>
 <button data-mode="week" aria-pressed="false">週</button>
+<button data-mode="month" aria-pressed="false">月</button>
 </div>
 <div class="datenav">
 <button id="prev" aria-label="前へ">‹</button>
@@ -1858,6 +1861,8 @@ main{padding-bottom:96px}
 <h3 style="font-size:15px">曜日×時間ヒートマップ</h3>
 <canvas id="heatmap" width="720" height="220"></canvas>
 <h3 style="font-size:15px">デバイス別</h3><div id="by-device"></div>
+<h3 style="font-size:15px">集中モード別</h3><div id="by-focus"></div>
+<h3 style="font-size:15px">同時使用・切り替え</h3><div class="stats" id="overlap"></div>
 <h3 style="font-size:15px">カテゴリ別</h3><div id="by-category"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
 <button class="ghost" id="export-csv">CSVを保存</button>
@@ -1901,7 +1906,7 @@ var CATEGORIES=[
 ];
 var params=new URLSearchParams(location.search);
 var state={
- mode:params.get("mode")==="week"?"week":"day",
+ mode:["week","month"].indexOf(params.get("mode"))>=0?params.get("mode"):"day",
  date:params.get("date")||todayStr(),
  device:params.get("device")||"all",
  segs:[],token:null
@@ -1916,7 +1921,7 @@ function categoryOf(s){for(var i=0;i<CATEGORIES.length;i++)if(CATEGORIES[i].test
 function range(){
  var start=parseDate(state.date);
  if(state.mode==="week"){var dow=(start.getDay()+6)%7;start.setDate(start.getDate()-dow)}
- var end=new Date(start);end.setDate(end.getDate()+(state.mode==="week"?7:1));
+ var end=new Date(start);end.setDate(end.getDate()+(state.mode==="month"?30:state.mode==="week"?7:1));
  return{start:start,end:end};
 }
 function syncUrl(){
@@ -1972,7 +1977,7 @@ async function fetchSegs(){
  if(!state.token)await requestToken(false);
  if(!state.token){$("signin").hidden=false;$("status").textContent="サインインが必要です";return}
  $("signin").hidden=true;$("app").hidden=false;
- $("status").textContent="読み込み中…";
+ $("status").textContent="読み込み中…";$("loading").hidden=false;
  var items=[],pageToken="";
  do{
   var url="https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(CALENDAR_ID)+"/events"
@@ -1989,6 +1994,7 @@ async function fetchSegs(){
   items=items.concat(data.items||[]);
   pageToken=data.nextPageToken||"";
  }while(pageToken);
+ $("loading").hidden=true;
  state.segs=items.map(parseEvent).filter(Boolean);
  try{localStorage.setItem(cacheKey(r),JSON.stringify({at:Date.now(),segs:state.segs}))}catch(e){}
  render();
@@ -2032,7 +2038,7 @@ function render(){
   b.addEventListener("click",function(){state.device=b.dataset.device;render()})});
  var segs=visible();
  var total=segs.reduce(function(a,s){return a+s.sec},0);
- $("total-title").textContent=state.mode==="week"?"今週の合計":(state.date===todayStr()?"今日の合計":state.date+" の合計");
+ $("total-title").textContent=state.mode==="month"?"30日の合計":state.mode==="week"?"今週の合計":(state.date===todayStr()?"今日の合計":state.date+" の合計");
  $("total").innerHTML=fmt(total).replace(/(\\d+)(時間|分|秒)/g,"$1<small>$2</small>");
  var lastByDevice={};state.segs.forEach(function(sg){
   if(!lastByDevice[sg.device]||sg.end>lastByDevice[sg.device])lastByDevice[sg.device]=sg.end});
@@ -2049,7 +2055,7 @@ function render(){
 function drawHourly(segs){
  var canvas=$("hourly"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
  ctx.clearRect(0,0,W,H);
- var buckets=state.mode==="week"?7:24;
+ var buckets=state.mode==="month"?30:state.mode==="week"?7:24;
  var data=[];for(var i=0;i<buckets;i++)data.push(CATEGORIES.map(function(){return 0}));
  var r=range();
  segs.forEach(function(s){
@@ -2057,9 +2063,9 @@ function drawHourly(segs){
   var ci=CATEGORIES.indexOf(categoryOf(s));
   while(t<end){
    var next=new Date(t);
-   if(state.mode==="week")next.setHours(24,0,0,0);else next.setMinutes(60,0,0);
+   if(state.mode!=="day")next.setHours(24,0,0,0);else next.setMinutes(60,0,0);
    var chunk=Math.min(next,end);
-   var idx=state.mode==="week"?Math.floor((t-r.start)/86400000):t.getHours();
+   var idx=state.mode!=="day"?Math.floor((t-r.start)/86400000):t.getHours();
    if(idx>=0&&idx<buckets)data[idx][ci]+=(chunk-t)/1000;
    t=new Date(chunk);
   }
@@ -2084,7 +2090,7 @@ function drawHourly(segs){
   });
  });
  ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
- var labels=state.mode==="week"?["月","火","水","木","金","土","日"]:Array.from({length:24},function(_,h){return h%4===0?h+"時":""});
+ var labels=state.mode==="week"?["月","火","水","木","金","土","日"]:state.mode==="month"?Array.from({length:30},function(_,i){return i%5===0?String(i+1):""}):Array.from({length:24},function(_,h){return h%4===0?h+"時":""});
  labels.forEach(function(label,i){if(label)ctx.fillText(label,56+i*bw+bw/2,H-6)});
  var totals=CATEGORIES.map(function(c,ci){return{name:c.name,color:c.color,sec:data.reduce(function(a,d){return a+d[ci]},0)}})
   .filter(function(c){return c.sec>0});
@@ -2211,6 +2217,19 @@ function renderAnalysis(segs,total){
     +'<div class="time">'+fmt(e[1])+"</div></div>"}).join("");
  };
  $("by-device").innerHTML=barRows(byDevice);
+ var byFocus={};segs.forEach(function(s){if(s.focus&&s.focus!=="off")byFocus[s.focus]=(byFocus[s.focus]||0)+s.sec});
+ $("by-focus").innerHTML=barRows(byFocus)||'<p class="note">記録がありません。</p>';
+ var sorted=segs.slice().sort(function(a,b){return a.start-b.start});
+ var overlapSec=0,switches=0,prevEnd=null,prevDevice=null;
+ sorted.forEach(function(s){
+  if(prevEnd&&s.start<prevEnd&&s.device!==prevDevice)overlapSec+=(Math.min(s.end,prevEnd)-s.start)/1000;
+  if(prevDevice&&s.device!==prevDevice)switches++;
+  if(!prevEnd||s.end>prevEnd){prevEnd=s.end;prevDevice=s.device}
+ });
+ $("overlap").innerHTML=[
+  [fmt(overlapSec),"同時使用"],[switches+" 回","デバイス切り替え"],
+  [fmt(Math.max(0,total-overlapSec)),"実経過換算"]
+ ].map(function(e){return '<div class="stat"><b>'+e[0]+"</b><span>"+e[1]+"</span></div>"}).join("");
  $("by-category").innerHTML=barRows(byCat);
  var canvas=$("heatmap"),ctx=canvas.getContext("2d");
  ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -2388,7 +2407,7 @@ document.addEventListener("touchend",function(e){
 },{passive:true});
 $("date").addEventListener("change",function(){state.date=$("date").value||todayStr();fetchSegs()});
 $("today").addEventListener("click",function(){state.date=todayStr();fetchSegs()});
-function shift(days){var d=parseDate(state.date);d.setDate(d.getDate()+days*(state.mode==="week"?7:1));
+function shift(days){var d=parseDate(state.date);d.setDate(d.getDate()+days*(state.mode==="month"?30:state.mode==="week"?7:1));
  state.date=fmtDate(d);fetchSegs()}
 $("prev").addEventListener("click",function(){shift(-1)});
 $("next").addEventListener("click",function(){shift(1)});
