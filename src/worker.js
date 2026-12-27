@@ -2502,7 +2502,8 @@ $("calgrid").addEventListener("touchmove",function(e){
   inner.style.transform="scaleY("+(calScale/pinchScale)+")"}
 },{passive:false});
 $("calgrid").addEventListener("touchend",function(){
- if(pinchDist!==null)renderCalGrid(visible());
+ if(pinchDist!==null){var st=$("calgrid").scrollTop;
+  renderCalGrid(visible());$("calgrid").scrollTop=st*(calScale/pinchScale)}
  pinchDist=null;pinchScale=null;pinchMidY=null});
 $("calgrid").addEventListener("wheel",function(e){
  if(!e.ctrlKey)return;
