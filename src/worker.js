@@ -1898,7 +1898,8 @@ function visible(){
  return state.segs.filter(function(s){
   if(state.device!=="all"&&s.device!==state.device)return false;
   if(exclude&&s.idle>=120)return false;
-  if(["com.android.systemui","android","com.google.android.inputmethod.latin"].indexOf(s.appId)>=0)return false;
+  if(["com.android.systemui","android","com.google.android.inputmethod.latin","com.apple.loginwindow"].indexOf(s.appId)>=0)return false;
+  if(s.app==="loginwindow")return false;
   return s.sec>0;
  });
 }
