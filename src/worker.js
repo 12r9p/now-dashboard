@@ -1746,13 +1746,13 @@ const USAGE_HTML = `<!DOCTYPE html>
 <meta name="theme-color" content="#f2f2f7">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:28px;--s7:36px;color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#aeaeb2;--line:#38383a;--accent:#0a84ff;--seg:#2c2c2e;--seg-on:#636366}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+main{max-width:760px;margin:0 auto;padding:20px 20px 48px}
 h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:16px}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .card h2{font-size:17px;font-weight:600;margin:0 0 4px}
 .card .note{color:var(--muted);font-size:12px;margin:8px 0 0}
 .segmented{display:flex;background:var(--seg);border-radius:10px;padding:2px;margin-bottom:12px}
@@ -1769,7 +1769,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 canvas{width:100%;height:auto;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;min-height:56px;transition:background .15s}border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .icon{width:38px;height:38px;object-fit:cover;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex:none}
 .row .name{flex:1;min-width:0}
@@ -1790,6 +1790,19 @@ button.ghost{border:0;background:var(--seg);color:var(--accent);font:inherit;fon
 input[type=range]{width:100%;accent-color:var(--accent)}
 #layout{position:relative;border-radius:12px;overflow:hidden;background:var(--seg)}
 pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--seg);border-radius:12px;padding:12px;max-height:320px;overflow:auto}
+button{transition:transform .12s ease,background .15s ease,opacity .15s ease}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row[data-app]:hover{background:var(--seg)}
+.bar i{transition:width .6s cubic-bezier(.22,1,.36,1)}
+canvas{animation:chartin .5s ease}
+@keyframes chartin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar button{transition:color .2s ease}
+.tabbar button .glyph{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.tabbar button[aria-pressed="true"] .glyph{transform:scale(1.15)}
+.segmented button{transition:background .2s ease,box-shadow .2s ease}
+.chips button{transition:background .2s ease,color .2s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;padding:8px 0 6px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
