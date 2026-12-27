@@ -2497,7 +2497,9 @@ function renderCalGrid(segs){
  for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*calScale)+'px;height:'+calScale+'px;border-top:1px solid rgba(140,140,145,.45)"></div>'
   +'<div style="position:absolute;left:4px;top:'+(h*calScale+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
  segs.forEach(function(s){
-  var startMin=(s.start-dayStart)/60000,endMin=(s.end-dayStart)/60000;
+  var dayIndex0=Math.floor((s.start-dayStart)/86400000);
+  var startMin=(s.start-dayStart)/60000-dayIndex0*1440;
+  var endMin=(s.end-dayStart)/60000-dayIndex0*1440;
   if(endMin<0||startMin>1440)return;
   var dayIndex=Math.floor((s.start-dayStart)/86400000);
   if(dayIndex<0||dayIndex>=dayCount)return;
