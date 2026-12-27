@@ -2120,9 +2120,9 @@ function drawHourly(segs){
  canvas.onpointermove=function(e){
   if(!window.__chartData)return;
   var rect=canvas.getBoundingClientRect();
-  var x=(e.clientX-rect.left)/rect.width*(W/2);
+  var x=(e.clientX-rect.left)/rect.width*(W);
   var buckets2=window.__chartData.length;
-  var bw2=((W/2)-64)/buckets2;
+  var bw2=((W)-64)/buckets2;
   var idx=Math.floor((x-56)/bw2);
   var tip=$("chart-tip");
   if(idx<0||idx>=buckets2){tip.hidden=true;return}
