@@ -3005,6 +3005,6 @@ export default {
       });
     }
     if (url.pathname === "/usage") return new Response(USAGE_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-    return new Response(HTML.replace('</head>','<script>window.__ICONS='+JSON.stringify(ICONS)+'</script></head>'), { headers: { "content-type": "text/html; charset=utf-8" } });
+    return new Response(HTML.replace('</head>','<script>window.__ICONS='+JSON.stringify(ICONS)+'</script></head>'), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
   }
 };
