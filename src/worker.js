@@ -1888,7 +1888,7 @@ main{padding-bottom:140px}
 <button class="ghost" id="cal-zoom-in" aria-label="拡大">＋</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:calc(100dvh - 190px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
@@ -2447,7 +2447,11 @@ function renderDateStrip(){
 var calScale=40;
 var zoomPending=false;
 function setCalScale(v){
+ var grid=$("calgrid");
+ var centerHour=grid?(grid.scrollTop+grid.clientHeight/2)/calScale:null;
  calScale=Math.min(11520,Math.max(10,v));
+ if(grid&&centerHour!==null)requestAnimationFrame(function(){
+  grid.scrollTop=centerHour*calScale-grid.clientHeight/2});
  if(zoomPending)return;zoomPending=true;
  requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
 }
@@ -2458,16 +2462,6 @@ $("cal-today").addEventListener("click",function(){
  state.date=todayStr();$("cal-date").value=state.date;fetchSegs()});
 document.addEventListener("gesturestart",function(e){e.preventDefault()});
 var gestureScale=null;
-$("calgrid").addEventListener("mousemove",function(e){
- var el=e.target.closest?e.target.closest("[data-cal-tip]"):null;
- var tip=$("chart-tip");
- if(!el){tip.hidden=true;return}
- var parts=el.dataset.calTip.split("|");
- tip.innerHTML='<div style="font-weight:700">'+esc(parts[0])+'</div><div>'+esc(parts[2])+" · "+esc(parts[3])+'</div><div style="color:var(--muted)">'+esc(parts[1])+" · "+esc(parts[4])+"</div>";
- tip.hidden=false;
- tip.style.left=Math.min(innerWidth-220,e.clientX+14)+"px";
- tip.style.top=Math.max(8,e.clientY-20)+"px";
-});
 $("calgrid").addEventListener("mouseleave",function(){$("chart-tip").hidden=true});
 $("calgrid").addEventListener("gesturechange",function(e){
  e.preventDefault();
