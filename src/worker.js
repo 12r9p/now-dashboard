@@ -1867,7 +1867,7 @@ main{padding-bottom:96px}
 <section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
 </div>
 <div class="page" data-page="calendar">
-<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding-left:0;padding-right:0"><h2>カレンダー</h2>
+<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding:0"><h2>カレンダー</h2>
 <div class="segmented" role="group" aria-label="カレンダー表示">
 <button data-cal="1" aria-pressed="true">1日</button>
 <button data-cal="3" aria-pressed="false">3日</button>
@@ -2510,8 +2510,8 @@ function renderCalGrid(segs){
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
   html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*calScale)+'px;height:2px;background:#ff3b30"></div>'
    +'<div style="position:absolute;left:38px;top:'+(nm/60*calScale-5)+'px;width:12px;height:12px;border-radius:50%;background:#ff3b30"></div>'}
- $("calgrid").innerHTML='<div style="min-width:'+(dayCount>1?dayCount*320:0)+'px">'+header
-  +'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div></div>";
+ $("calgrid").innerHTML=header
+  +'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
  var gridEl=$("calgrid");
  var focusMin=state.date===todayStr()?(new Date()-dayStart)/60000:9*60;
  gridEl.scrollTop=Math.max(0,focusMin/60*calScale-120);
