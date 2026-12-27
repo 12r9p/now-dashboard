@@ -1836,6 +1836,25 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 <section class="card"><h2>集計</h2><div class="stats" id="stats"></div>
 <label class="check"><input type="checkbox" id="exclude-idle"> 無操作2分以上の区間を除く</label>
 </section>
+<section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
+<section class="card"><h2>カレンダー</h2><div id="calgrid" style="position:relative;height:480px;overflow:auto;background:var(--seg);border-radius:12px"></div></section>
+<section class="card"><h2>統計・分析</h2>
+<div class="stats" id="analysis"></div>
+<h3 style="font-size:15px">曜日×時間ヒートマップ</h3>
+<canvas id="heatmap" width="720" height="220"></canvas>
+<h3 style="font-size:15px">デバイス別</h3><div id="by-device"></div>
+<h3 style="font-size:15px">カテゴリ別</h3><div id="by-category"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button class="ghost" id="export-csv">CSVを保存</button>
+<button class="ghost" id="export-json2">JSONを保存</button>
+</div></section>
+<div id="app-detail" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;align-items:flex-end;justify-content:center">
+<div style="background:var(--card);border-radius:24px 24px 0 0;padding:24px;max-width:760px;width:100%;max-height:85vh;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="detail-title" style="margin:0"></h2><button class="ghost" id="detail-close">閉じる</button></div>
+<canvas id="detail-chart" width="720" height="220"></canvas>
+<div class="stats" id="detail-stats"></div>
+<h3 style="font-size:15px">デバイス別</h3><div id="detail-devices"></div>
+</div></div>
 <section class="card"><h2>AI向け統計</h2>
 <p class="note">現在の表示条件の統計をJSONで取得できます。URLに <code>?format=json</code> を付けるとJSONだけを表示します。</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -2000,7 +2019,7 @@ function render(){
   return d+" は"+Math.round((Date.now()-lastByDevice[d])/60000)+"分前から記録なし"});
  $("status").textContent=state.segs.length+" 件の記録 / "+(state.mode==="week"?"週":"日")+"表示"
   +(stale.length?"（"+stale.join("、")+"）":"");
- drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);
+ drawHourly(segs);renderApps(segs);renderFocus(segs);drawBattery();renderLayout();renderStats(segs,total);renderTimeline(segs);renderCalGrid(segs);renderAnalysis(segs,total);
  if(params.get("format")==="json"){
   document.body.innerHTML="<pre>"+esc(JSON.stringify(statsJson(segs,total),null,2))+"</pre>";
  }
@@ -2112,6 +2131,99 @@ function iconHtml(a){
  }
  return '<div class="icon" style="background:'+a.color+'">'+esc(displayName(key).charAt(0).toUpperCase())+'</div>';
 }
+function renderTimeline(segs){
+ var list=segs.slice().sort(function(a,b){return b.start-a.start}).slice(0,100);
+ $("timeline").innerHTML=list.map(function(s){
+  var t=function(d){return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+  return '<div class="row"><div class="icon" style="background:'+categoryOf(s).color+';width:12px;height:12px;border-radius:50%"></div>'
+   +'<div class="name"><b>'+esc(displayName(s.domain||s.app))+'</b><span>'+t(s.start)+"–"+t(s.end)+" · "+esc(s.device)+'</span></div>'
+   +'<div class="time">'+fmt(s.sec)+"</div></div>"}).join("")||'<p class="note">記録がありません。</p>';
+}
+function renderCalGrid(segs){
+ var devices=[];segs.forEach(function(s){if(devices.indexOf(s.device)<0)devices.push(s.device)});
+ var dayStart=parseDate(state.date);
+ var html="";
+ for(var h=0;h<24;h++){html+='<div style="position:absolute;left:44px;right:0;top:'+(h*40)+'px;height:40px;border-top:1px solid var(--line)"></div>'
+  +'<div style="position:absolute;left:4px;top:'+(h*40+2)+'px;font-size:10px;color:var(--muted)">'+h+':00</div>'}
+ segs.forEach(function(s){
+  var startMin=(s.start-dayStart)/60000,endMin=(s.end-dayStart)/60000;
+  if(endMin<0||startMin>1440)return;
+  var lane=Math.max(0,devices.indexOf(s.device));
+  var lanes=Math.max(1,devices.length);
+  var left=48+lane*(100/lanes)*0.92;
+  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;top:'+(Math.max(0,startMin)/60*40)+'px;height:'+Math.max(3,(Math.min(1440,endMin)-Math.max(0,startMin))/60*40)+'px;left:calc('+left+'% );width:calc('+(92/lanes)+'% - 4px);background:'+categoryOf(s).color+';border-radius:4px;opacity:.85"></div>';
+ });
+ var now=new Date();
+ if(state.date===todayStr()){var nm=(now-dayStart)/60000;
+  html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*40)+'px;height:2px;background:#ff3b30"></div>'}
+ $("calgrid").innerHTML='<div style="position:relative;height:960px">'+html+"</div>";
+}
+function renderAnalysis(segs,total){
+ var days=state.mode==="week"?7:1;
+ var byDevice={},byCat={};
+ segs.forEach(function(s){
+  byDevice[s.device]=(byDevice[s.device]||0)+s.sec;
+  var c=categoryOf(s).name;byCat[c]=(byCat[c]||0)+s.sec;
+ });
+ var longest=segs.reduce(function(a,s){return Math.max(a,s.sec)},0);
+ $("analysis").innerHTML=[
+  [fmt(total/days),"1日平均"],[segs.length+" 回","セッション"],
+  [fmt(longest),"最長セッション"],
+  [fmt(total*365/Math.max(1,days)),"年換算"]
+ ].map(function(e){return '<div class="stat"><b>'+e[0]+"</b><span>"+e[1]+"</span></div>"}).join("");
+ var barRows=function(obj){
+  var entries=Object.entries(obj).sort(function(a,b){return b[1]-a[1]});
+  var max=entries.length?entries[0][1]:1;
+  return entries.map(function(e){
+   return '<div class="row"><div class="name"><b>'+esc(e[0])+'</b>'
+    +'<div class="bar"><i style="width:'+Math.round(e[1]/max*100)+'%;background:var(--accent)"></i></div></div>'
+    +'<div class="time">'+fmt(e[1])+"</div></div>"}).join("");
+ };
+ $("by-device").innerHTML=barRows(byDevice);
+ $("by-category").innerHTML=barRows(byCat);
+ var canvas=$("heatmap"),ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ var grid=[];for(var d=0;d<7;d++){grid.push([]);for(var h=0;h<24;h++)grid[d].push(0)}
+ segs.forEach(function(s){grid[(s.start.getDay()+6)%7][s.start.getHours()]+=s.sec});
+ var max=1;grid.forEach(function(r){r.forEach(function(v){if(v>max)max=v})});
+ var cw=(canvas.width-40)/24,ch=(canvas.height-30)/7;
+ grid.forEach(function(r,d){r.forEach(function(v,h){
+  ctx.fillStyle="rgba(10,132,255,"+(v?0.15+0.85*v/max:0.06)+")";
+  ctx.beginPath();ctx.roundRect(36+h*cw+1,d*ch+1,cw-2,ch-2,3);ctx.fill();
+ })});
+ ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="right";
+ ["月","火","水","木","金","土","日"].forEach(function(label,d){ctx.fillText(label,30,d*ch+ch/2+4)});
+}
+function showAppDetail(name){
+ var segs=visible().filter(function(s){return (s.domain||s.app)===name});
+ var total=segs.reduce(function(a,s){return a+s.sec},0);
+ $("detail-title").textContent=displayName(name)+" · "+fmt(total);
+ var hours=new Array(24).fill(0);
+ segs.forEach(function(s){hours[s.start.getHours()]+=s.sec});
+ var canvas=$("detail-chart"),ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ var max=Math.max(60,Math.max.apply(null,hours));
+ var bw=(canvas.width-64)/24;
+ ctx.strokeStyle="rgba(140,140,145,.35)";ctx.fillStyle="rgba(140,140,145,.95)";
+ ctx.font="11px sans-serif";ctx.textAlign="right";
+ for(var gi=0;gi<=2;gi++){var gy=(canvas.height-24)-(canvas.height-48)*gi/2;
+  ctx.beginPath();ctx.moveTo(48,gy);ctx.lineTo(canvas.width-8,gy);ctx.stroke();
+  ctx.fillText(Math.round(max/60*gi/2)+"分",44,gy+4)}
+ hours.forEach(function(v,h){if(!v)return;
+  var bh=(canvas.height-48)*v/max;
+  ctx.fillStyle="#bf5af2";ctx.beginPath();
+  ctx.roundRect(56+h*bw+2,canvas.height-24-bh,bw-4,bh,3);ctx.fill()});
+ var peak=hours.indexOf(Math.max.apply(null,hours));
+ var longest=segs.reduce(function(a,s){return Math.max(a,s.sec)},0);
+ $("detail-stats").innerHTML=[
+  [segs.length+" 回","セッション"],[fmt(segs.length?total/segs.length:0),"平均"],
+  [fmt(longest),"最長"],[peak+"時","ピーク"]
+ ].map(function(e){return '<div class="stat"><b>'+e[0]+"</b><span>"+e[1]+"</span></div>"}).join("");
+ var byDevice={};segs.forEach(function(s){byDevice[s.device]=(byDevice[s.device]||0)+s.sec});
+ $("detail-devices").innerHTML=Object.entries(byDevice).map(function(e){
+  return '<div class="row"><div class="name"><b>'+esc(e[0])+'</b></div><div class="time">'+fmt(e[1])+"</div></div>"}).join("");
+ var modal=$("app-detail");modal.hidden=false;modal.style.display="flex";
+}
 function renderApps(segs){
  var byApp=new Map();
  segs.forEach(function(s){
@@ -2122,11 +2234,13 @@ function renderApps(segs){
  var apps=[...byApp.values()].sort(function(a,b){return b.sec-a.sec}).slice(0,15);
  var max=apps.length?apps[0].sec:1;
  $("apps").innerHTML=apps.length?apps.map(function(a){
-  return '<div class="row">'+iconHtml(a)
+  return '<div class="row" data-app="'+esc(a.name)+'" style="cursor:pointer">'+iconHtml(a)
    +'<div class="name"><b>'+esc(displayName(a.name))+'</b><span>'+a.count+' 回</span>'
    +'<div class="bar"><i style="width:'+Math.round(a.sec/max*100)+'%;background:'+a.color+'"></i></div></div>'
    +'<div class="time">'+fmt(a.sec)+"</div></div>"}).join("")
   :'<p class="note">記録がありません。</p>';
+ document.querySelectorAll("[data-app]").forEach(function(row){
+  row.addEventListener("click",function(){showAppDetail(row.dataset.app)})});
 }
 function renderFocus(segs){
  var r=range();
@@ -2258,6 +2372,17 @@ $("layout-play").addEventListener("click",function(){
 });
 $("signin-btn").addEventListener("click",async function(){
  await requestToken(true);fetchSegs()});
+$("detail-close").addEventListener("click",function(){var m=$("app-detail");m.hidden=true;m.style.display="none"});
+$("export-csv").addEventListener("click",function(){
+ var rows=[["start","end","device","app","domain","seconds"]];
+ visible().forEach(function(s){rows.push([s.start.toISOString(),s.end.toISOString(),s.device,s.app,s.domain,Math.round(s.sec)])});
+ var blob=new Blob([rows.map(function(r){return r.join(",")}).join(String.fromCharCode(10))],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="app-usage.csv";a.click();
+});
+$("export-json2").addEventListener("click",function(){
+ var blob=new Blob([JSON.stringify(visible().map(function(s){return{start:s.start,end:s.end,device:s.device,app:s.app,domain:s.domain,seconds:Math.round(s.sec)}}),null,2)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="app-usage.json";a.click();
+});
 $("copy-json").addEventListener("click",function(){
  var segs=visible(),total=segs.reduce(function(a,s){return a+s.sec},0);
  var text=JSON.stringify(statsJson(segs,total),null,2);
