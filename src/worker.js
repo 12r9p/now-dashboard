@@ -1749,10 +1749,10 @@ const USAGE_HTML = `<!DOCTYPE html>
 :root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:28px;--s7:36px;color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#5f5f66;--line:#e5e5ea;--accent:#007aff;--seg:#e9e9ee;--seg-on:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#aeaeb2;--line:#38383a;--accent:#0a84ff;--seg:#2c2c2e;--seg-on:#636366}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:760px;margin:0 auto;padding:20px 20px 48px}
-h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:28px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:var(--card);border-radius:24px;padding:24px;margin-bottom:20px;box-shadow:0 8px 30px rgba(0,0,0,.06);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .card h2{font-size:17px;font-weight:600;margin:0 0 4px}
 .card .note{color:var(--muted);font-size:12px;margin:8px 0 0}
 .segmented{display:flex;background:var(--seg);border-radius:10px;padding:2px;margin-bottom:12px}
@@ -1764,7 +1764,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .chips button{border:0;background:var(--seg);color:var(--text);font:inherit;font-size:13px;font-weight:500;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:44px}
 .chips button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
-.total{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.total{font-size:56px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .total small{font-size:17px;font-weight:600;color:var(--muted)}
 canvas{width:100%;height:auto;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
@@ -1804,7 +1804,7 @@ canvas{animation:chartin .5s ease}
 .chips button{transition:background .2s ease,color .2s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 label.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid rgba(140,140,145,.45);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.12);bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);border-top:1px solid rgba(140,140,145,.45);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:500;padding:8px 0 6px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tabbar button .glyph{font-size:22px;line-height:1}
 .tabbar button[aria-pressed="true"]{color:var(--accent);font-weight:600}
