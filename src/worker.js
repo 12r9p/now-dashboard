@@ -2869,10 +2869,6 @@ document.querySelectorAll("[data-mode]").forEach(function(b){
 $("date").addEventListener("click",function(){
  var input=$("date"); if(input.showPicker)input.showPicker(); else input.focus();
 });
-var touchStartX=0,touchStartY=0;
-document.addEventListener("touchstart",function(e){
- touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;
-},{passive:true});
 document.addEventListener("touchend",function(e){
  var dx=e.changedTouches[0].clientX-touchStartX;
  var dy=e.changedTouches[0].clientY-touchStartY;
