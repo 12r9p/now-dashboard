@@ -2379,7 +2379,7 @@ function renderMonthly(){
  statsSegs.forEach(function(s){
   var k=s.start.getFullYear()+"-"+String(s.start.getMonth()+1).padStart(2,"0");
   byMonth[k]=(byMonth[k]||0)+s.sec});
- var entries=Object.entries(byMonth).sort();
+ var entries=Object.entries(byMonth).sort();window.__monthlyEntries=entries;
  var max=Math.max(60,Math.max.apply(null,entries.map(function(e){return e[1]}).concat([0])));
  var bw=(canvas.width-64)/Math.max(1,entries.length);
  ctx.fillStyle="rgba(140,140,145,.95)";ctx.font="11px sans-serif";ctx.textAlign="center";
@@ -2656,7 +2656,7 @@ function renderAnalysis(allSegs,totalAll){
  var canvas=$("heatmap"),ctx=canvas.getContext("2d");
  ctx.clearRect(0,0,canvas.width,canvas.height);
  var grid=[];for(var d=0;d<7;d++){grid.push([]);for(var h=0;h<24;h++)grid[d].push(0)}
- segs.forEach(function(s){grid[(s.start.getDay()+6)%7][s.start.getHours()]+=s.sec});
+ segs.forEach(function(s){grid[(s.start.getDay()+6)%7][s.start.getHours()]+=s.sec});window.__heatmapGrid=grid;
  var max=1;grid.forEach(function(r){r.forEach(function(v){if(v>max)max=v})});
  var cw=(canvas.width-40)/24,ch=(canvas.height-30)/7;
  grid.forEach(function(r,d){r.forEach(function(v,h){
@@ -2790,6 +2790,10 @@ function drawBattery(){
    j?ctx.lineTo(x,y):ctx.moveTo(x,y)});
   ctx.stroke();legend.push(device);i++;
  });
+ window.__batteryPts=[];
+ byDevice.forEach(function(points,device){points.forEach(function(pt){
+  window.__batteryPts.push({label:device+" "+Math.floor(pt[0]*24)+"時",value:pt[1]})})});
+ window.__batteryPts.sort(function(a,b){return a.label.localeCompare(b.label)});
  $("battery-legend").textContent=legend.length?"デバイス: "+legend.join(" / "):"この日のバッテリー記録がありません。";
 }
 function renderLayout(){
@@ -2912,7 +2916,7 @@ $("heatmap").addEventListener("pointermove",function(e){
  var day=Math.floor((e.clientY-rect.top)/rect.height*7);
  var hour=Math.floor((e.clientX-rect.left)/rect.width*24);
  if(day<0||day>6||hour<0||hour>23)return;
- tipAt(e,'<div style="font-weight:700">'+["日","月","火","水","木","金","土"][day]+" "+hour+'時</div><div>'+fmt(grid[day][hour])+"</div>");
+ tipAt(e,'<div style="font-weight:700">'+["月","火","水","木","金","土","日"][day]+" "+hour+'時</div><div>'+fmt(grid[day][hour])+"</div>");
 });
 $("battery").addEventListener("pointermove",function(e){
  var pts=window.__batteryPts||[];if(!pts.length)return;
