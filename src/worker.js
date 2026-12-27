@@ -1867,19 +1867,22 @@ main{padding-bottom:96px}
 <section class="card"><h2>タイムライン</h2><div id="timeline"></div></section>
 </div>
 <div class="page" data-page="calendar">
-<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding-left:8px;padding-right:8px"><h2>カレンダー</h2>
+<section class="card" style="margin-left:-20px;margin-right:-20px;border-radius:0;padding-left:0;padding-right:0"><h2>カレンダー</h2>
 <div class="segmented" role="group" aria-label="カレンダー表示">
 <button data-cal="1" aria-pressed="true">1日</button>
 <button data-cal="3" aria-pressed="false">3日</button>
 <button data-cal="7" aria-pressed="false">週</button>
 <button data-cal="month" aria-pressed="false">月</button>
 </div>
-<div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px">
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+<input type="date" id="cal-date" aria-label="日付指定" style="font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px">
+<button class="ghost" id="cal-today">今日</button>
+<span style="flex:1"></span>
 <button class="ghost" id="cal-zoom-out" aria-label="縮小">−</button>
 <button class="ghost" id="cal-zoom-in" aria-label="拡大">＋</button>
 </div>
 <div id="date-strip" style="display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px"></div>
-<div id="calgrid" style="position:relative;height:calc(100dvh - 220px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
+<div id="calgrid" style="position:relative;height:calc(100dvh - 220px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--seg);border-radius:12px"></div></section>
 </div>
 <div class="page" data-page="stats">
 <section class="card"><h2>統計・分析</h2>
@@ -2365,6 +2368,19 @@ function setCalScale(v){
  if(zoomPending)return;zoomPending=true;
  requestAnimationFrame(function(){zoomPending=false;renderCalGrid(visible())});
 }
+$("cal-date").value=state.date;
+$("cal-date").addEventListener("change",function(){
+ state.date=$("cal-date").value;fetchSegs()});
+$("cal-today").addEventListener("click",function(){
+ state.date=todayStr();$("cal-date").value=state.date;fetchSegs()});
+document.addEventListener("gesturestart",function(e){e.preventDefault()});
+var gestureScale=null;
+$("calgrid").addEventListener("gesturechange",function(e){
+ e.preventDefault();
+ if(gestureScale===null)gestureScale=calScale;
+ setCalScale(gestureScale*e.scale);
+});
+$("calgrid").addEventListener("gestureend",function(){gestureScale=null});
 $("cal-zoom-in").addEventListener("click",function(){setCalScale(calScale*1.5)});
 $("cal-zoom-out").addEventListener("click",function(){setCalScale(calScale/1.5)});
 var pinchDist=null,pinchScale=null;
@@ -2489,7 +2505,8 @@ function renderCalGrid(segs){
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
   html+='<div style="position:absolute;left:44px;right:0;top:'+(nm/60*calScale)+'px;height:2px;background:#ff3b30"></div>'
    +'<div style="position:absolute;left:38px;top:'+(nm/60*calScale-5)+'px;width:12px;height:12px;border-radius:50%;background:#ff3b30"></div>'}
- $("calgrid").innerHTML=header+'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div>";
+ $("calgrid").innerHTML='<div style="min-width:'+(dayCount>1?dayCount*320:0)+'px">'+header
+  +'<div style="position:relative;height:'+(24*calScale)+'px">'+html+"</div></div>";
  var gridEl=$("calgrid");
  var focusMin=state.date===todayStr()?(new Date()-dayStart)/60000:9*60;
  gridEl.scrollTop=Math.max(0,focusMin/60*calScale-120);
