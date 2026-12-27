@@ -1795,7 +1795,8 @@ var CALENDAR_ID="a6f09596919c74216ef51e777142b956d21d316f706c3e7d48356eacb13aeff
 var CATEGORIES=[
  {name:"SNS",color:"#ff375f",test:function(s){return ["x.com","twitter.com","instagram.com","threads.net","bsky.app","note.com"].indexOf(s.domain)>=0||["X","Instagram","Threads"].indexOf(s.app)>=0}},
  {name:"動画",color:"#ff9f0a",test:function(s){return ["youtube.com","nicovideo.jp","twitch.tv"].indexOf(s.domain)>=0||s.app.indexOf("YouTube")>=0}},
- {name:"仕事・開発",color:"#0a84ff",test:function(s){return ["github.com","console.cloud.google.com","calendar.google.com","now-dashboard.sato-t-5970.workers.dev","m3.material.io","gemini.google.com","accounts.google.com"].indexOf(s.domain)>=0||s.domain.indexOf("docs.")===0||["Ghostty","ghostty","Muse","Visual Studio Code","Code","Xcode","Terminal","Calendar","CotEditor"].indexOf(s.app)>=0}},
+ {name:"AI",color:"#bf5af2",test:function(s){return ["gemini.google.com","chatgpt.com","claude.ai"].indexOf(s.domain)>=0||["Muse","ChatGPT","Claude"].indexOf(s.app)>=0}},
+ {name:"仕事・開発",color:"#0a84ff",test:function(s){return ["github.com","console.cloud.google.com","calendar.google.com","now-dashboard.sato-t-5970.workers.dev","m3.material.io","accounts.google.com"].indexOf(s.domain)>=0||s.domain.indexOf("docs.")===0||["Ghostty","ghostty","Muse","Visual Studio Code","Code","Xcode","Terminal","Calendar","CotEditor"].indexOf(s.app)>=0}},
  {name:"コミュニケーション",color:"#30d158",test:function(s){return ["Discord","Slack","LINE","Messages","Mail","Beeper","メッセージ"].indexOf(s.app)>=0}},
  {name:"その他",color:"#8e8e93",test:function(s){return true}}
 ];
