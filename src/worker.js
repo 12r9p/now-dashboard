@@ -2146,6 +2146,21 @@ function drawHourly(segs){
   tip.style.top=Math.max(8,e.clientY-20)+"px";
  };
  canvas.onpointerleave=function(){$("chart-tip").hidden=true};
+ document.addEventListener("pointermove",function(e){
+  var el=e.target.closest?e.target.closest("[data-cal-tip]"):null;
+  var tip=$("chart-tip");
+  if(!el)return;
+  var parts=el.dataset.calTip.split("|");
+  tip.innerHTML='<div style="font-weight:700">'+esc(parts[0])+'</div>'
+   +'<div>'+esc(parts[2])+" · "+esc(parts[3])+'</div>'
+   +'<div style="color:var(--muted)">'+esc(parts[1])+" · "+esc(parts[4])+"</div>";
+  tip.hidden=false;
+  tip.style.left=Math.min(innerWidth-220,e.clientX+14)+"px";
+  tip.style.top=Math.max(8,e.clientY-20)+"px";
+ });
+ document.addEventListener("pointerout",function(e){
+  if(e.target.closest&&e.target.closest("[data-cal-tip]"))$("chart-tip").hidden=true;
+ });
  ctx.setTransform(2,0,0,2,0,0);W=W/2;H=H/2;
  ctx.clearRect(0,0,W,H);
  var buckets=state.mode==="month"?30:state.mode==="week"?7:24;
@@ -2549,7 +2564,10 @@ function renderCalGrid(segs){
   var lane=Math.max(0,devices.indexOf(s.device));
   var lanes=Math.max(1,devices.length)*dayCount;
   var left=48+(dayIndex*devices.length+lane)*(100/lanes)*0.92;
-  html+='<div title="'+esc(displayName(s.domain||s.app))+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(18,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc(48px + '+(dayIndex*devices.length+lane)+' * (100% - 48px) / '+lanes+');width:calc((100% - 48px) / '+lanes+' - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
+  html+='<div data-cal-tip="'+esc(displayName(s.domain||s.app)+"|"+s.device+"|"
+   +String(s.start.getHours()).padStart(2,"0")+":"+String(s.start.getMinutes()).padStart(2,"0")
+   +"–"+String(s.end.getHours()).padStart(2,"0")+":"+String(s.end.getMinutes()).padStart(2,"0")
+   +"|"+fmt(s.sec)+"|"+categoryOf(s).name)+'" style="position:absolute;overflow:hidden;color:#fff;font-size:11px;font-weight:600;padding:2px 6px;box-sizing:border-box;top:'+(Math.max(0,startMin)/60*calScale)+'px;height:'+Math.max(18,(Math.min(1440,endMin)-Math.max(0,startMin))/60*calScale)+'px;left:calc(48px + '+(dayIndex*devices.length+lane)+' * (100% - 48px) / '+lanes+');width:calc((100% - 48px) / '+lanes+' - 4px);background:'+categoryOf(s).color+';border-radius:6px;opacity:.92">'+esc(displayName(s.domain||s.app))+"</div>";
  });
  var now=new Date();
  if(state.date===todayStr()){var nm=(now-dayStart)/60000;
@@ -2636,7 +2654,6 @@ function showAppDetail(name){
  segs.forEach(function(s){hours[s.start.getHours()]+=s.sec});
  var canvas=$("detail-chart"),ctx=canvas.getContext("2d");
  ctx.clearRect(0,0,canvas.width,canvas.height);
- window.__chartData=data;window.__chartStart=r.start;
  var max=Math.max(60,Math.max.apply(null,hours));
  var bw=(canvas.width-64)/24;
  ctx.strokeStyle="rgba(140,140,145,.35)";ctx.fillStyle="rgba(140,140,145,.95)";
