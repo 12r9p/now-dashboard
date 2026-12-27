@@ -1973,6 +1973,7 @@ function visible(){
   if(exclude&&s.idle>=120)return false;
   if(["com.android.systemui","android","com.google.android.inputmethod.latin","com.apple.loginwindow"].indexOf(s.appId)>=0)return false;
   if(s.app==="loginwindow")return false;
+  if(/carousel|springboard|control-center|ScreenshotServices|LocalAuthentication|PosterBoard|SharingViewService|AuthenticationServicesUI|ServicesPaymentAngel/.test(s.appId||s.app))return false;
   return s.sec>0;
  });
 }
