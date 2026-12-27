@@ -1817,7 +1817,6 @@ main{padding-bottom:140px}
 </head>
 <body>
 <main>
-<p style="margin:0"><a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--seg);color:var(--accent);font-weight:600;text-decoration:none">‹ Now</a></p>
 <h1>スクリーンタイム</h1>
 <p class="sub" id="status">読み込み中…</p>
 <div id="toast" hidden role="alert" style="background:#ff3b30;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:600"></div>
