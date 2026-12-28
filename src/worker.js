@@ -1823,7 +1823,7 @@ main{padding-bottom:140px}
 <div id="toast" hidden role="alert" style="background:#ff3b30;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-weight:600"></div>
 <div id="loading" hidden style="height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px"><i style="display:block;height:100%;width:40%;background:var(--accent);animation:loadslide 1s infinite alternate"></i></div>
 <style>@keyframes loadslide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style>
-<div id="relogin-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50">
+<div id="relogin-modal" hidden style="position:fixed;inset:0 0 6px 0;visibility:hidden;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50">
 <div style="background:var(--card,#fff);border-radius:24px;padding:24px;max-width:320px;width:90%">
 <p style="margin:0 0 16px;font-size:17px">Googleサインインの有効期限が切れています</p>
 <button id="relogin-btn" style="width:100%;padding:12px;border:0;border-radius:999px;background:#0a84ff;color:#fff;font-size:16px">再ログイン</button>
@@ -1926,7 +1926,7 @@ main{padding-bottom:140px}
 <pre id="json-preview" hidden></pre></section>
 </div>
 </div>
-<div id="app-detail" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box">
+<div id="app-detail" hidden style="position:fixed;inset:0 0 6px 0;visibility:hidden;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box">
 <div style="background:var(--card);border-radius:24px;padding:24px;max-width:760px;width:100%;max-height:85vh;overflow:auto">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="detail-title" style="margin:0"></h2><button class="ghost" id="detail-close">閉じる</button></div>
 <canvas id="detail-chart" width="720" height="220"></canvas>
@@ -2770,7 +2770,7 @@ function showAppDetailInner(name){
   dctx.roundRect(56+i*dbw+2,dc.height-20-h,dbw-4,h,3);dctx.fill();
  });
  window.__detailHours=hours;window.__detailEntries=entries;
- var modal=$("app-detail");document.body.appendChild(modal);modal.hidden=false;modal.style.setProperty("display","flex","important");
+ var modal=$("app-detail");document.body.appendChild(modal);modal.hidden=false;modal.style.visibility="visible";modal.style.setProperty("display","flex","important");
 }
 function renderApps(segs){
  var byApp=new Map();
@@ -2959,7 +2959,7 @@ $("battery").addEventListener("pointermove",function(e){
  if(idx<0||idx>=pts.length)return;
  tipAt(e,'<div style="font-weight:700">'+pts[idx].label+'</div><div>'+pts[idx].value+"%</div>");
 });
-function closeDetail(){var m=$("app-detail");m.hidden=true;m.style.display="none"}
+function closeDetail(){var m=$("app-detail");m.hidden=true;m.style.display="none";m.style.visibility="hidden"}
 $("detail-close").addEventListener("click",closeDetail);
 $("app-detail").addEventListener("click",function(e){if(e.target===$("app-detail"))closeDetail()});
 var detailTouchY=null;
