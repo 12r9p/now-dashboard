@@ -2830,13 +2830,15 @@ function drawBattery(){
   ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=2.5;ctx.beginPath();
   points.forEach(function(pt,j){var x=38+(W-46)*pt[0],y=H-22-(H-36)*pt[1]/100;
    j?ctx.lineTo(x,y):ctx.moveTo(x,y)});
-  ctx.stroke();legend.push(device);i++;
+  ctx.stroke();legend.push({device:device,color:colors[i%colors.length]});i++;
  });
  window.__batteryPts=[];
  byDevice.forEach(function(points,device){points.forEach(function(pt){
-  window.__batteryPts.push({label:device+" "+Math.floor(pt[0]*24)+"時",value:pt[1]})})});
- window.__batteryPts.sort(function(a,b){return a.label.localeCompare(b.label)});
- $("battery-legend").textContent=legend.length?"デバイス: "+legend.join(" / "):"この日のバッテリー記録がありません。";
+  window.__batteryPts.push({x:pt[0],label:device+" "+Math.floor(pt[0]*24)+":"+String(Math.floor(pt[0]*1440)%60).padStart(2,"0"),value:pt[1]})})});
+ window.__batteryPts.sort(function(a,b){return a.x-b.x});
+ $("battery-legend").innerHTML=legend.length?legend.map(function(l){
+  return '<span style="margin-right:12px"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+l.color+';margin-right:5px"></i>'+esc(l.device)+"</span>"}).join("")
+ :"この日のバッテリー記録がありません。";
 }
 function renderLayout(){
  var secs=Number($("layout-slider").value);
@@ -2952,7 +2954,8 @@ $("heatmap").addEventListener("pointermove",function(e){
 $("battery").addEventListener("pointermove",function(e){
  var pts=window.__batteryPts||[];if(!pts.length)return;
  var rect=e.target.getBoundingClientRect();
- var idx=Math.round((e.clientX-rect.left)/rect.width*(pts.length-1));
+ var frac=((e.clientX-rect.left)/rect.width*720-38)/(720-46);
+ var idx=0,best=1e9;pts.forEach(function(pt,i){var d=Math.abs(pt.x-frac);if(d<best){best=d;idx=i}});
  if(idx<0||idx>=pts.length)return;
  tipAt(e,'<div style="font-weight:700">'+pts[idx].label+'</div><div>'+pts[idx].value+"%</div>");
 });
